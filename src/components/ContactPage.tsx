@@ -65,7 +65,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitConsultation }
       country: 'Netherlands',
       address: 'Marktstraat 53, 5401 GG Uden, North Brabant',
       note: 'Maison Headquarters & Client Advisory',
-      phone: '+31 (0)413 260 000',
       hours: 'Mon – Fri, 09:00 – 18:00 CET',
     },
     {
@@ -73,7 +72,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitConsultation }
       country: 'France',
       address: 'Place Vendôme, 75001 Paris',
       note: 'By private appointment only',
-      phone: '+33 (0)1 42 68 00 24',
       hours: 'Mon – Sat, 10:00 – 19:00 CET',
     },
     {
@@ -81,7 +79,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitConsultation }
       country: 'Switzerland',
       address: 'Rue du Rhône, 1204 Genève',
       note: 'Horology Vault & Atelier',
-      phone: '+41 (0)22 819 40 10',
       hours: 'Mon – Fri, 09:30 – 18:30 CET',
     },
     {
@@ -89,7 +86,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitConsultation }
       country: 'United Kingdom',
       address: 'Old Bond Street, Mayfair, London W1S',
       note: 'By private appointment only',
-      phone: '+44 (0)20 7499 1840',
       hours: 'Mon – Sat, 10:00 – 18:30 GMT',
     },
     {
@@ -97,7 +93,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitConsultation }
       country: 'Germany',
       address: 'Maximilianstraße, 80539 München',
       note: 'Central European Desk',
-      phone: '+49 (0)89 2102 990',
       hours: 'Mon – Fri, 10:00 – 19:00 CET',
     },
   ];
@@ -150,7 +145,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitConsultation }
                 </div>
                 
                 <div className="pt-3 border-t border-[#EBE7DE] text-[11px] space-y-1">
-                  <div className="font-mono text-neutral-800">{s.phone}</div>
+                  <div className="text-[#8C6D37] font-medium text-[10px] uppercase tracking-wider">Private Advisory</div>
                   <div className="text-neutral-500 text-[10px]">{s.hours}</div>
                 </div>
               </div>
@@ -199,14 +194,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitConsultation }
                 </div>
               </div>
 
-              {/* Emergency / Fast Callback note */}
+              {/* Fast Concierge note */}
               <div className="bg-[#FAF8F5] p-4 border border-[#EBE7DE] text-xs space-y-1">
                 <div className="font-semibold text-[#16181A] flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-[#8C6D37]" />
-                  <span>Immediate Collector Hotline</span>
+                  <span>Immediate Collector Concierge</span>
                 </div>
                 <p className="text-neutral-500 font-light text-[11px]">
-                  For active acquisitions or urgent vault consultations: <strong className="text-neutral-800 font-mono">+33 (0)1 42 68 00 24</strong>
+                  For active acquisitions or urgent vault consultations: <strong className="text-neutral-800 font-medium">sales@aureliaandcrown.com</strong>
                 </p>
               </div>
             </div>
@@ -318,7 +313,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitConsultation }
                           required
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
-                          placeholder="+33 6 12 34 56 78"
+                          placeholder="Country code & number"
                           className="w-full bg-[#FAF8F5] border border-[#EBE7DE] p-3 text-xs text-[#16181A] focus:outline-none focus:border-[#8C6D37]"
                         />
                       </div>

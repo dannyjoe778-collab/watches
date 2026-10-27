@@ -162,7 +162,7 @@ ${data.message || 'No additional notes provided.'}
           <tr>
             <td style="padding: 20px 32px; background-color: #f7f6f2; border-top: 1px solid #e2ddd3; text-align: center; font-size: 11px; color: #888;">
               Aurelia & Crown Maison Desk • Marktstraat 53, 5401 GG Uden, North Brabant, Netherlands<br>
-              Direct contact: sales@aureliaandcrown.com • +31 (0)413 260 000
+              Direct contact: sales@aureliaandcrown.com
             </td>
           </tr>
         </table>
@@ -281,7 +281,7 @@ ${data.message || 'No additional details provided.'}
           <tr>
             <td style="padding: 20px 32px; background-color: #f7f6f2; border-top: 1px solid #e2ddd3; text-align: center; font-size: 11px; color: #888;">
               Aurelia & Crown Maison Desk • Marktstraat 53, 5401 GG Uden, North Brabant, Netherlands<br>
-              sales@aureliaandcrown.com • +31 (0)413 260 000
+              sales@aureliaandcrown.com
             </td>
           </tr>
         </table>
@@ -575,7 +575,7 @@ Source: ${data.source || 'Website Footer / Modal'}
           <tr>
             <td style="padding: 18px 30px; background-color: #f7f6f2; border-top: 1px solid #e2ddd3; text-align: center; font-size: 11px; color: #888;">
               Marktstraat 53, 5401 GG Uden, North Brabant, Netherlands<br>
-              sales@aureliaandcrown.com • +31 (0)413 260 000
+              sales@aureliaandcrown.com
             </td>
           </tr>
         </table>

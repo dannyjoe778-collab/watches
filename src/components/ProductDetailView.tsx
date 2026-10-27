@@ -27,11 +27,12 @@ interface ProductDetailViewProps {
   product: Product;
   currency: CurrencyCode;
   onBack: () => void;
-  onAddToBag: (product: Product, selectedOption?: string) => void;
-  onBuyNow: (product: Product, selectedOption?: string) => void;
+  onAddToBag: (product: Product, selectedOption?: string, quantity?: number) => void;
+  onBuyNow: (product: Product, selectedOption?: string, quantity?: number) => void;
   onRequestConsultation: (product: Product) => void;
   isWishlisted: boolean;
   onToggleWishlist: (productId: string) => void;
+  onViewCart?: () => void;
 }
 
 export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
@@ -42,12 +43,15 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   onBuyNow,
   onRequestConsultation,
   isWishlisted,
-  onToggleWishlist
+  onToggleWishlist,
+  onViewCart
 }) => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedMaterial, setSelectedMaterial] = useState<string>(
     product.jewellerySpecs?.materialOptions?.[0] || product.jewellerySpecs?.material || ''
   );
+  const [quantity, setQuantity] = useState(1);
+  const [addedNotice, setAddedNotice] = useState(false);
   const [activeTab, setActiveTab] = useState<'specs' | 'provenance' | 'authentication' | 'shipping'>('specs');
   const [copiedLink, setCopiedLink] = useState(false);
   const [selectedPlanTenure, setSelectedPlanTenure] = useState<PaymentPlanTenure>(12);
@@ -175,6 +179,26 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             </button>
           </div>
         </div>
+
+        {/* WooCommerce Added to Cart Alert Notice */}
+        {addedNotice && (
+          <div className="bg-white border-l-4 border-[#8C6D37] p-4 sm:p-5 text-xs text-[#16181A] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm mb-8 border border-[#EBE7DE]">
+            <div className="flex items-center gap-2.5">
+              <CheckCircle className="w-5 h-5 text-[#8C6D37] flex-shrink-0" />
+              <span>
+                <strong>&ldquo;{product.brand} {product.name}&rdquo;</strong> has been added to your cart.
+              </span>
+            </div>
+            {onViewCart && (
+              <button
+                onClick={onViewCart}
+                className="bg-[#16181A] hover:bg-[#8C6D37] text-white px-5 py-2.5 text-[11px] uppercase tracking-widest font-semibold transition-colors flex-shrink-0 text-center shadow-xs"
+              >
+                View cart
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Sample Listing Disclaimer Banner if applicable */}
         {product.isSampleListing && (
@@ -418,26 +442,60 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                     </div>
                   </div>
                 ) : (
-                  // Standard Purchase Flow with Buy Now and Add to Bag
-                  <div className="space-y-3">
+                  // Standard Purchase Flow with WooCommerce quantity & Add to cart
+                  <div className="space-y-4">
                     {!isSoldOrReserved ? (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-3">
+                        {/* Quantity + Add to cart row (WooCommerce layout) */}
+                        <div className="flex flex-col sm:flex-row items-stretch gap-3">
+                          {/* WooCommerce Quantity Stepper */}
+                          <div className="flex items-center justify-between border border-[#16181A] bg-white px-2 py-2 sm:w-32 flex-shrink-0">
+                            <span className="text-[10px] uppercase font-semibold text-neutral-500 sm:hidden">Quantity</span>
+                            <div className="flex items-center w-full justify-between sm:justify-center">
+                              <button
+                                type="button"
+                                onClick={() => setQuantity(prev => Math.max(1, prev - 1))}
+                                className="w-8 h-8 flex items-center justify-center text-neutral-600 hover:text-black hover:bg-neutral-100 transition-colors font-mono text-sm"
+                                aria-label="Decrease quantity"
+                              >
+                                -
+                              </button>
+                              <span className="w-8 text-center text-xs font-mono font-bold text-[#16181A]">
+                                {quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setQuantity(prev => prev + 1)}
+                                className="w-8 h-8 flex items-center justify-center text-neutral-600 hover:text-black hover:bg-neutral-100 transition-colors font-mono text-sm"
+                                aria-label="Increase quantity"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* WooCommerce Add to Cart Primary Button */}
+                          <button
+                            id="cta-add-to-bag"
+                            onClick={() => {
+                              onAddToBag(product, selectedMaterial, quantity);
+                              setAddedNotice(true);
+                            }}
+                            className="flex-1 bg-[#16181A] hover:bg-[#8C6D37] text-[#FAF8F5] py-3.5 px-5 text-xs uppercase tracking-[0.18em] font-semibold transition-colors flex items-center justify-center gap-2 shadow-sm"
+                          >
+                            <ShoppingBag className="w-4 h-4 text-[#C5A880]" />
+                            <span>ADD TO CART</span>
+                          </button>
+                        </div>
+
+                        {/* Buy Now Direct Button */}
                         <button
                           id="cta-buy-now"
-                          onClick={() => onBuyNow(product, selectedMaterial)}
-                          className="bg-[#16181A] hover:bg-[#8C6D37] text-[#FAF8F5] py-4 px-4 text-xs uppercase tracking-[0.18em] font-semibold transition-colors flex items-center justify-center gap-2"
+                          onClick={() => onBuyNow(product, selectedMaterial, quantity)}
+                          className="w-full border border-[#8C6D37] hover:bg-[#8C6D37]/10 text-[#8C6D37] py-3 px-4 text-xs uppercase tracking-[0.18em] font-semibold transition-colors flex items-center justify-center gap-2 bg-transparent"
                         >
-                          <span>BUY NOW</span>
+                          <span>INSTANT CHECKOUT</span>
                           <span>→</span>
-                        </button>
-
-                        <button
-                          id="cta-add-to-bag"
-                          onClick={() => onAddToBag(product, selectedMaterial)}
-                          className="border border-[#16181A] hover:bg-[#16181A] hover:text-[#FAF8F5] text-[#16181A] py-4 px-4 text-xs uppercase tracking-[0.18em] font-semibold transition-colors flex items-center justify-center gap-2 bg-transparent"
-                        >
-                          <ShoppingBag className="w-4 h-4" />
-                          <span>ADD TO BAG</span>
                         </button>
                       </div>
                     ) : (
@@ -445,6 +503,22 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                         This piece is currently {product.status}. You may submit a sourcing request for an equivalent reference.
                       </div>
                     )}
+
+                    {/* WooCommerce Product Meta block */}
+                    <div className="pt-4 border-t border-[#EBE7DE] text-[11px] text-neutral-600 space-y-1.5 font-light">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-neutral-900 uppercase tracking-wider text-[10px]">SKU:</span>
+                        <span className="font-mono text-neutral-700">{product.id.toUpperCase()}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-neutral-900 uppercase tracking-wider text-[10px]">Category:</span>
+                        <span className="text-neutral-700">{product.type === 'watch' ? 'Haute Horlogerie / Collectible Watches' : 'Certified Fine Jewellery'}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-neutral-900 uppercase tracking-wider text-[10px]">Tags:</span>
+                        <span className="text-neutral-700">Authenticated, Insured European Delivery, 12-Month Guarantee, Maison Provenance</span>
+                      </div>
+                    </div>
 
                     <div className="grid grid-cols-2 gap-2 pt-1">
                       <button

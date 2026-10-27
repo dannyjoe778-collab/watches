@@ -399,7 +399,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <span className="font-semibold text-xs text-neutral-900">{c.fullName}</span>
-                        <span className="text-[11px] text-neutral-500 ml-2">({c.country} • {c.email} • {c.phone})</span>
+                        <span className="text-[11px] text-neutral-500 ml-2">({c.country} • {c.email}{c.phone ? ` • ${c.phone}` : ''})</span>
                       </div>
 
                       <select

@@ -207,7 +207,7 @@ export const PrivateClientServices: React.FC<PrivateClientServicesProps> = ({ on
                         required
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+33 6 00 00 00 00"
+                        placeholder="Country code & number"
                         className="w-full bg-[#111315] border border-[#2A2D32] px-3.5 py-2.5 text-xs text-[#FAF8F5] focus:outline-none focus:border-[#8C6D37]"
                       />
                     </div>

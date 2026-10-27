@@ -140,7 +140,7 @@ export default function App() {
         customer: {
           fullName: 'Baron Henri de Montmirail',
           email: 'h.montmirail@chateau.fr',
-          phone: '+33 6 44 22 11 00',
+          phone: '',
           address: '8 Place Vendôme',
           city: 'Paris',
           country: 'France',
@@ -167,7 +167,7 @@ export default function App() {
         productName: 'Patek Philippe Nautilus 5711/1A-010',
         fullName: 'Alexander von Berg',
         email: 'a.vonberg@munich-holdings.de',
-        phone: '+49 89 210200',
+        phone: '',
         country: 'Germany',
         interestedCategory: 'Private Rare Watch Sourcing',
         budget: '€100,000 – €250,000+',
@@ -389,7 +389,8 @@ export default function App() {
   };
 
   // Add to Bag
-  const handleAddToBag = (product: Product, selectedOption?: string) => {
+  const handleAddToBag = (product: Product, selectedOption?: string, quantity: number = 1) => {
+    const validQty = Math.max(1, quantity);
     setCartItems(prev => {
       const existing = prev.find(
         i => i.product.id === product.id && i.selectedOption === selectedOption
@@ -397,11 +398,11 @@ export default function App() {
       if (existing) {
         return prev.map(i => 
           i.product.id === product.id && i.selectedOption === selectedOption
-            ? { ...i, quantity: i.quantity + 1 }
+            ? { ...i, quantity: i.quantity + validQty }
             : i
         );
       }
-      return [...prev, { product, quantity: 1, selectedOption }];
+      return [...prev, { product, quantity: validQty, selectedOption }];
     });
 
     showToast(`Added "${product.brand} ${product.name}" to your shopping bag.`);
@@ -409,8 +410,8 @@ export default function App() {
   };
 
   // Buy Now (Immediate Checkout)
-  const handleBuyNow = (product: Product, selectedOption?: string) => {
-    handleAddToBag(product, selectedOption);
+  const handleBuyNow = (product: Product, selectedOption?: string, quantity: number = 1) => {
+    handleAddToBag(product, selectedOption, quantity);
     setSelectedProduct(null);
     setActiveTab('checkout');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -562,6 +563,10 @@ export default function App() {
             }}
             onAddToBag={handleAddToBag}
             onBuyNow={handleBuyNow}
+            onViewCart={() => {
+              setSelectedProduct(null);
+              handleTabChange('cart');
+            }}
             onRequestConsultation={(prod) => handleOpenConsultationModal(prod)}
             isWishlisted={wishlistIds.includes(selectedProduct.id)}
             onToggleWishlist={handleToggleWishlist}
@@ -574,6 +579,7 @@ export default function App() {
             onUpdateQuantity={handleUpdateQuantity}
             onRemoveItem={handleRemoveFromBag}
             setActiveTab={handleTabChange}
+            onSelectProduct={handleSelectProduct}
           />
         ) : activeTab === 'home' ? (
           /* Ultra-Luxury Homepage Layout */

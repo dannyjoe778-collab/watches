@@ -192,7 +192,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+33 6 12 34 56 78"
+                      placeholder="Country code & number"
                       className="w-full bg-white border border-[#EBE7DE] px-3.5 py-2.5 text-xs text-[#16181A] focus:outline-none focus:border-[#8C6D37]"
                     />
                   </div>
