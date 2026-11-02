@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Product, ConsultationRequest, CurrencyCode } from '../types';
 import { formatPrice } from '../utils/currency';
-import { X, ShieldCheck, CheckCircle2, Lock, Send, Sparkles } from 'lucide-react';
+import { X, ShieldCheck, CheckCircle2, Lock, Send, Sparkles, Phone } from 'lucide-react';
 import { WatermarkedProductImage } from './WatermarkedProductImage';
+import { MAISON_CONTACT } from '../data/contactInfo';
+import { WhatsAppIcon, WhatsAppClickButton } from './WhatsAppWidget';
 
 interface ConsultationModalProps {
   product: Product | null;
@@ -268,6 +270,19 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                     onChange={(e) => setMessage(e.target.value)}
                     className="w-full bg-white border border-[#EBE7DE] p-3 text-xs text-[#16181A] focus:outline-none focus:border-[#8C6D37]"
                     placeholder="Provide any specific requirements, timing, or private viewing preferences..."
+                  />
+                </div>
+
+                {/* Direct WhatsApp Concierge Alternative */}
+                <div className="bg-[#FAF8F5] p-3 border border-[#EBE7DE] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 text-neutral-700">
+                    <WhatsAppIcon className="w-4 h-4 text-[#25D366] flex-shrink-0" />
+                    <span>Immediate assistance available via <strong>WhatsApp: {MAISON_CONTACT.phoneDisplay}</strong></span>
+                  </div>
+                  <WhatsAppClickButton
+                    label="Chat on WhatsApp"
+                    variant="compact"
+                    message={product ? `Hello Aurelia & Crown, I am inquiring confidentially about the ${product.brand} ${product.name} (Ref: ${product.watchSpecs?.reference || product.id}).` : 'Hello Aurelia & Crown, I would like to speak with a private client advisor.'}
                   />
                 </div>
 

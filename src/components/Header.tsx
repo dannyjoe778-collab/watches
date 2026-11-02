@@ -9,11 +9,14 @@ import {
   ShieldCheck, 
   SlidersHorizontal,
   Clock,
-  Sparkles
+  Sparkles,
+  Phone
 } from 'lucide-react';
 import { ActiveTab, CurrencyCode } from '../types';
 import { EXCHANGE_RATES } from '../utils/currency';
 import siteIcon from '../assets/images/site_icon.jpg';
+import { MAISON_CONTACT } from '../data/contactInfo';
+import { WhatsAppIcon } from './WhatsAppWidget';
 
 interface HeaderProps {
   activeTab: ActiveTab;
@@ -103,7 +106,18 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-4 text-xs">
+          <div className="flex items-center gap-3 sm:gap-4 text-xs">
+            <a 
+              href={MAISON_CONTACT.whatsAppLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#25D366] hover:text-[#FAF8F5] transition-colors uppercase tracking-wider font-medium inline-flex items-center gap-1.5 text-[11px]"
+              title="Official WhatsApp Concierge Desk"
+            >
+              <WhatsAppIcon className="w-3.5 h-3.5" />
+              <span>WhatsApp: {MAISON_CONTACT.phoneDisplay}</span>
+            </a>
+            <span className="hidden sm:inline text-neutral-700">|</span>
             <button 
               onClick={() => { setActiveTab('private-clients'); }}
               className="text-[#FAF8F5]/80 hover:text-[#C5A880] transition-colors uppercase tracking-wider font-light"
@@ -491,6 +505,32 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     Track Insured Order
                   </button>
+                </div>
+
+                {/* Mobile Direct Concierge Touchpoints */}
+                <div className="pt-4 border-t border-[#EBE7DE] space-y-2">
+                  <div className="text-[10px] tracking-widest text-[#8C6D37] uppercase font-semibold">
+                    Direct Client Concierge
+                  </div>
+                  <a
+                    href={MAISON_CONTACT.whatsAppLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between p-2.5 bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs"
+                  >
+                    <span className="flex items-center gap-2">
+                      <WhatsAppIcon className="w-4 h-4" />
+                      <span>WhatsApp Concierge</span>
+                    </span>
+                    <span className="text-[10px] font-mono lowercase">online</span>
+                  </a>
+                  <a
+                    href={MAISON_CONTACT.phoneTelLink}
+                    className="flex items-center gap-2 p-2 bg-[#FAF8F5] hover:bg-neutral-100 border border-[#EBE7DE] text-xs text-neutral-800 transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-[#8C6D37]" />
+                    <span>Direct: <strong className="font-semibold">{MAISON_CONTACT.phoneDisplay}</strong></span>
+                  </a>
                 </div>
               </div>
             </div>

@@ -47,6 +47,7 @@ import { ConsultationModal } from './components/ConsultationModal';
 import { submitForm } from './services/formService';
 import { AdminDashboard } from './components/AdminDashboard';
 import { Footer } from './components/Footer';
+import { WhatsAppWidget } from './components/WhatsAppWidget';
 import { Check, ShieldCheck, Sparkles } from 'lucide-react';
 
 export default function App() {
@@ -816,6 +817,9 @@ export default function App() {
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenConsultation={() => handleOpenConsultationModal()}
       />
+
+      {/* Floating Luxury WhatsApp Concierge Widget */}
+      <WhatsAppWidget onOpenConsultation={() => handleOpenConsultationModal()} />
 
     </div>
   );

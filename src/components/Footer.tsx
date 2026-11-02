@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { ActiveTab } from '../types';
-import { Shield, ArrowRight, CheckCircle2, Instagram, Facebook, Lock } from 'lucide-react';
+import { Shield, ArrowRight, CheckCircle2, Instagram, Facebook, Lock, Phone } from 'lucide-react';
 import siteIcon from '../assets/images/site_icon.jpg';
 import { PaymentMethodBadges } from './PaymentMethodBadges';
 import { submitForm } from '../services/formService';
+import { MAISON_CONTACT } from '../data/contactInfo';
+import { WhatsAppIcon } from './WhatsAppWidget';
 
 interface FooterProps {
   setActiveTab: (tab: ActiveTab) => void;
@@ -134,12 +136,32 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onSelectCollection
             <h3 className="text-[11px] uppercase tracking-[0.2em] text-[#8C6D37] font-semibold mb-2.5">
               Maison & Salons
             </h3>
-            <div className="space-y-1 text-neutral-400 text-[11px] leading-relaxed">
-              <p><strong className="text-neutral-200">Headquarters:</strong> Marktstraat 53, 5401 GG Uden, North Brabant, Netherlands</p>
-              <p><strong className="text-neutral-200">Paris Salon:</strong> Place Vendôme</p>
-              <p><strong className="text-neutral-200">Geneva Atelier:</strong> Rue du Rhône</p>
-              <p><strong className="text-neutral-200">London:</strong> Mayfair</p>
-              <p className="text-[#C5A880] pt-1 text-[10px] font-medium">sales@aureliaandcrown.com</p>
+            <div className="space-y-1.5 text-neutral-400 text-[11px] leading-relaxed">
+              <p><strong className="text-neutral-200">Headquarters:</strong> Marktstraat 53, 5401 GG Uden, Netherlands</p>
+              <p><strong className="text-neutral-200">Salons:</strong> Paris • Geneva • London • Munich</p>
+              <p className="pt-1">
+                <a 
+                  href={MAISON_CONTACT.phoneTelLink} 
+                  className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-[#C5A880] transition-colors"
+                >
+                  <Phone className="w-3 h-3 text-[#C5A880]" />
+                  <span>Tel: {MAISON_CONTACT.phoneDisplay}</span>
+                </a>
+              </p>
+              <p>
+                <a 
+                  href={MAISON_CONTACT.whatsAppLink}
+                  target="_blank"
+                  rel="noopener noreferrer" 
+                  className="inline-flex items-center gap-1.5 text-[#25D366] hover:text-emerald-400 transition-colors"
+                >
+                  <WhatsAppIcon className="w-3.5 h-3.5" />
+                  <span>WhatsApp Concierge</span>
+                </a>
+              </p>
+              <p className="text-[#C5A880] text-[10px] font-medium pt-0.5">
+                <a href={MAISON_CONTACT.emailMailto} className="hover:underline">{MAISON_CONTACT.email}</a>
+              </p>
             </div>
           </div>
         </div>

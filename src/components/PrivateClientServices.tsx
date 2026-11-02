@@ -10,8 +10,11 @@ import {
   Globe2, 
   Compass,
   Briefcase,
-  Building2
+  Building2,
+  Phone
 } from 'lucide-react';
+import { MAISON_CONTACT } from '../data/contactInfo';
+import { WhatsAppIcon, WhatsAppClickButton } from './WhatsAppWidget';
 
 interface PrivateClientServicesProps {
   onSubmitConsultation: (request: Omit<ConsultationRequest, 'id' | 'createdAt' | 'status'>) => void;
@@ -133,7 +136,11 @@ export const PrivateClientServices: React.FC<PrivateClientServicesProps> = ({ on
                 Whether you are searching for a specific historical reference or seeking to privately divest significant horological assets, our senior European curators provide bespoke guidance.
               </p>
 
-              <div className="space-y-4 pt-4 border-t border-[#2A2D32] text-xs text-neutral-400">
+              <div className="space-y-3.5 pt-4 border-t border-[#2A2D32] text-xs text-neutral-400">
+                <div className="flex items-center gap-3">
+                  <Phone className="w-4 h-4 text-[#C5A880]" />
+                  <span>Direct Desk: <a href={MAISON_CONTACT.phoneTelLink} className="text-[#FAF8F5] hover:text-[#C5A880] font-medium">{MAISON_CONTACT.phoneDisplay}</a></span>
+                </div>
                 <div className="flex items-center gap-3">
                   <Lock className="w-4 h-4 text-[#8C6D37]" />
                   <span>Strict Non-Disclosure Agreements (NDA) available</span>
@@ -141,6 +148,14 @@ export const PrivateClientServices: React.FC<PrivateClientServicesProps> = ({ on
                 <div className="flex items-center gap-3">
                   <Shield className="w-4 h-4 text-[#8C6D37]" />
                   <span>Institutional European escrow protection</span>
+                </div>
+
+                <div className="pt-2">
+                  <WhatsAppClickButton
+                    label="Chat on WhatsApp with Senior Specialist"
+                    message="Hello Aurelia & Crown, I would like to speak with a Senior Curator regarding Private Client Services."
+                    className="w-full text-[11px] py-2.5"
+                  />
                 </div>
               </div>
             </div>

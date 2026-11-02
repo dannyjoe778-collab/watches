@@ -20,8 +20,11 @@ import {
   Clock,
   Sparkles,
   Share2,
-  Calendar
+  Calendar,
+  Phone
 } from 'lucide-react';
+import { MAISON_CONTACT } from '../data/contactInfo';
+import { WhatsAppIcon, WhatsAppClickButton } from './WhatsAppWidget';
 
 interface ProductDetailViewProps {
   product: Product;
@@ -536,6 +539,16 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                         <HelpCircle className="w-3.5 h-3.5" />
                         <span>Request More Info</span>
                       </button>
+                    </div>
+
+                    {/* Direct WhatsApp Specialist Inquiry */}
+                    <div className="pt-2">
+                      <WhatsAppClickButton
+                        label={`WhatsApp Specialist (${MAISON_CONTACT.phoneDisplay})`}
+                        message={`Hello Aurelia & Crown, I am inquiring about the ${product.brand} ${product.name} (Ref: ${product.watchSpecs?.reference || product.id}). Could you confirm current availability and salon viewing options?`}
+                        variant="emerald"
+                        className="w-full text-[11px] py-2.5"
+                      />
                     </div>
                   </div>
                 )}

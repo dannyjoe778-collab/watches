@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Clock, Lock, Send, CheckCircle2, Building2, MessageSquare, ShieldCheck, Sparkles } from 'lucide-react';
 import { ConsultationRequest } from '../types';
 import { submitForm } from '../services/formService';
+import { MAISON_CONTACT } from '../data/contactInfo';
+import { WhatsAppIcon, WhatsAppClickButton } from './WhatsAppWidget';
 
 interface ContactPageProps {
   onSubmitConsultation: (request: Omit<ConsultationRequest, 'id' | 'createdAt' | 'status'>) => void;
@@ -147,6 +149,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitConsultation }
                 <div className="pt-3 border-t border-[#EBE7DE] text-[11px] space-y-1">
                   <div className="text-[#8C6D37] font-medium text-[10px] uppercase tracking-wider">Private Advisory</div>
                   <div className="text-neutral-500 text-[10px]">{s.hours}</div>
+                  <a 
+                    href={MAISON_CONTACT.phoneTelLink} 
+                    className="text-neutral-700 hover:text-[#8C6D37] text-[10px] block font-medium transition-colors"
+                  >
+                    Tel: {MAISON_CONTACT.phoneDisplay}
+                  </a>
                 </div>
               </div>
             ))}
@@ -171,20 +179,72 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitConsultation }
 
               {/* Direct Channels */}
               <div className="space-y-4 pt-4 border-t border-[#EBE7DE] text-xs text-neutral-700">
+                {/* Telephone */}
+                <div className="flex items-start gap-3">
+                  <Phone className="w-4 h-4 text-[#8C6D37] mt-0.5 flex-shrink-0" />
+                  <div>
+                    <strong className="block text-[#16181A]">Direct Telephone Line</strong>
+                    <a 
+                      href={MAISON_CONTACT.phoneTelLink} 
+                      className="text-neutral-800 hover:text-[#8C6D37] font-medium transition-colors"
+                    >
+                      {MAISON_CONTACT.phoneDisplay}
+                    </a>
+                    <span className="block text-[11px] text-neutral-500 font-light">Central European Salon & Vault Desk</span>
+                  </div>
+                </div>
+
+                {/* WhatsApp */}
+                <div className="flex items-start gap-3 bg-[#FAF8F5] p-3 border border-[#EBE7DE]">
+                  <WhatsAppIcon className="w-5 h-5 text-[#25D366] mt-0.5 flex-shrink-0" />
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between">
+                      <strong className="block text-[#16181A]">Official WhatsApp Concierge</strong>
+                      <span className="text-[10px] text-emerald-700 bg-emerald-100 font-bold px-1.5 py-0.5">ONLINE</span>
+                    </div>
+                    <a 
+                      href={MAISON_CONTACT.whatsAppLink} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-[#1c9649] hover:underline font-medium text-xs block mt-0.5"
+                    >
+                      {MAISON_CONTACT.phoneDisplay}
+                    </a>
+                    <p className="text-[11px] text-neutral-500 font-light mt-1 mb-2">
+                      Instant discreet consultation for acquisitions, viewings, and real-time vault photos.
+                    </p>
+                    <WhatsAppClickButton 
+                      label="Chat on WhatsApp (+31 970 1025 7455)" 
+                      message="Hello Aurelia & Crown, I am reaching out through your Contact Us page regarding your private collection."
+                      className="w-full text-[11px] py-2"
+                    />
+                  </div>
+                </div>
+
+                {/* Email */}
                 <div className="flex items-start gap-3">
                   <Mail className="w-4 h-4 text-[#8C6D37] mt-0.5 flex-shrink-0" />
                   <div>
                     <strong className="block text-[#16181A]">Client Concierge Email</strong>
-                    <span className="text-neutral-500 font-light">sales@aureliaandcrown.com</span>
+                    <a 
+                      href={MAISON_CONTACT.emailMailto} 
+                      className="text-neutral-700 hover:text-[#8C6D37] font-light transition-colors"
+                    >
+                      {MAISON_CONTACT.email}
+                    </a>
                   </div>
                 </div>
+
+                {/* Advisory Hours */}
                 <div className="flex items-start gap-3">
                   <Clock className="w-4 h-4 text-[#8C6D37] mt-0.5 flex-shrink-0" />
                   <div>
                     <strong className="block text-[#16181A]">Advisory Hours</strong>
-                    <span className="text-neutral-500 font-light">Monday – Saturday: 09:30 – 19:30 CET</span>
+                    <span className="text-neutral-500 font-light">{MAISON_CONTACT.hours}</span>
                   </div>
                 </div>
+
+                {/* Encrypted Notice */}
                 <div className="flex items-start gap-3">
                   <Lock className="w-4 h-4 text-[#8C6D37] mt-0.5 flex-shrink-0" />
                   <div>
@@ -195,13 +255,16 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitConsultation }
               </div>
 
               {/* Fast Concierge note */}
-              <div className="bg-[#FAF8F5] p-4 border border-[#EBE7DE] text-xs space-y-1">
-                <div className="font-semibold text-[#16181A] flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[#8C6D37]" />
-                  <span>Immediate Collector Concierge</span>
+              <div className="bg-[#FAF8F5] p-4 border border-[#EBE7DE] text-xs space-y-1.5">
+                <div className="font-semibold text-[#16181A] flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-[#8C6D37]" />
+                    <span>Immediate Collector Concierge</span>
+                  </span>
+                  <span className="text-[10px] text-neutral-400 font-mono">24/7 Priority</span>
                 </div>
-                <p className="text-neutral-500 font-light text-[11px]">
-                  For active acquisitions or urgent vault consultations: <strong className="text-neutral-800 font-medium">sales@aureliaandcrown.com</strong>
+                <p className="text-neutral-600 font-light text-[11px] leading-relaxed">
+                  For active acquisitions or urgent vault consultations: Call or WhatsApp <strong className="text-neutral-900 font-semibold">{MAISON_CONTACT.phoneDisplay}</strong> or email <strong className="text-neutral-900 font-medium">{MAISON_CONTACT.email}</strong>
                 </p>
               </div>
             </div>
