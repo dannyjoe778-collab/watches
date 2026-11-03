@@ -1184,11 +1184,19 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     </div>
 
                     {/* Total Row */}
-                    <div className="grid grid-cols-12 p-4 bg-[#FAF8F5] text-sm items-baseline">
-                      <div className="col-span-8 font-serif font-bold text-neutral-900 uppercase">Total</div>
-                      <div className="col-span-4 text-right font-bold text-[#8C6D37] text-lg font-sans">
-                        {formatPrice(finalTotalEUR, currency)}
+                    <div className="p-4 bg-[#FAF8F5] text-sm">
+                      <div className="flex justify-between items-baseline">
+                        <span className="font-serif font-bold text-neutral-900 uppercase">Total</span>
+                        <span className="font-bold text-[#8C6D37] text-lg font-sans">
+                          {formatPrice(finalTotalEUR, currency)}
+                        </span>
                       </div>
+                      {currency !== 'EUR' && (
+                        <div className="text-[10px] text-neutral-500 font-light pt-1.5 flex items-center justify-between border-t border-[#EBE7DE] mt-2">
+                          <span>Live conversion via ExchangeRate-API</span>
+                          <span className="font-mono">Base EUR: €{Math.round(finalTotalEUR).toLocaleString('de-DE')}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

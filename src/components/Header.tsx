@@ -10,10 +10,11 @@ import {
   SlidersHorizontal,
   Clock,
   Sparkles,
-  Phone
+  Phone,
+  Calculator
 } from 'lucide-react';
 import { ActiveTab, CurrencyCode } from '../types';
-import { EXCHANGE_RATES } from '../utils/currency';
+import { ALL_CURRENCIES, CURRENCY_METADATA, useExchangeRates } from '../utils/currency';
 import siteIcon from '../assets/images/site_icon.jpg';
 import { MAISON_CONTACT } from '../data/contactInfo';
 import { WhatsAppIcon } from './WhatsAppWidget';
@@ -30,6 +31,7 @@ interface HeaderProps {
   onOpenSearch: () => void;
   onOpenAdmin: () => void;
   onSelectCollection?: (collectionId: string) => void;
+  onOpenCurrencyConverter?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -43,8 +45,10 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenWishlist,
   onOpenSearch,
   onOpenAdmin,
-  onSelectCollection
+  onSelectCollection,
+  onOpenCurrencyConverter
 }) => {
+  const { rates } = useExchangeRates();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currencyDropdownOpen, setCurrencyDropdownOpen] = useState(false);
@@ -153,6 +157,16 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <SlidersHorizontal className="w-3 h-3" /> Admin
             </button>
+            <span className="text-neutral-700">|</span>
+            <button 
+              onClick={onOpenCurrencyConverter}
+              className="text-[#FAF8F5]/90 hover:text-[#C5A880] transition-colors uppercase tracking-wider font-medium flex items-center gap-1 text-[11px]"
+              title="Real-Time Currency Converter Helper (ExchangeRate-API)"
+            >
+              <Calculator className="w-3 h-3 text-[#C5A880]" />
+              <span className="hidden sm:inline">Currency Helper</span>
+              <span className="text-[9px] bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-1 py-0.2 font-mono">LIVE</span>
+            </button>
           </div>
         </div>
       </div>
@@ -225,9 +239,12 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   id="currency-selector-button"
                   onClick={() => setCurrencyDropdownOpen(!currencyDropdownOpen)}
-                  className="flex items-center gap-1 text-[11px] sm:text-xs font-semibold tracking-wider text-[#16181A] hover:text-[#8C6D37] py-1 px-1.5 sm:py-1.5 sm:px-2.5 rounded border border-[#EBE7DE] hover:border-[#C5A880] transition-colors bg-[#FAF8F5]"
+                  className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold tracking-wider text-[#16181A] hover:text-[#8C6D37] py-1 px-1.5 sm:py-1.5 sm:px-2.5 rounded border border-[#EBE7DE] hover:border-[#C5A880] transition-colors bg-[#FAF8F5]"
                   aria-label="Select Currency"
                 >
+                  <span className="text-sm leading-none" role="img" aria-label={currency}>
+                    {CURRENCY_METADATA[currency]?.flag}
+                  </span>
                   <span>{currency}</span>
                   <ChevronDown className="w-3 h-3 text-[#8C6D37]" />
                 </button>
@@ -238,24 +255,64 @@ export const Header: React.FC<HeaderProps> = ({
                       className="fixed inset-0 z-10" 
                       onClick={() => setCurrencyDropdownOpen(false)}
                     />
-                    <div className="absolute right-0 mt-2 w-36 bg-[#FAF8F5] border border-[#EBE7DE] shadow-lg rounded-none py-1.5 z-20">
-                      {(Object.keys(EXCHANGE_RATES) as CurrencyCode[]).map((code) => (
+                    <div className="absolute right-0 mt-2 w-56 bg-[#FAF8F5] border border-[#EBE7DE] shadow-xl rounded-none py-1.5 z-20">
+                      <div className="px-3.5 py-1.5 border-b border-[#EBE7DE] flex items-center justify-between text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">
+                        <span>Catalogue Currency</span>
+                        <span className="text-emerald-700 font-mono text-[9px] flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          Live Rates
+                        </span>
+                      </div>
+
+                      <div className="max-h-64 overflow-y-auto py-1">
+                        {ALL_CURRENCIES.map((code) => {
+                          const meta = CURRENCY_METADATA[code];
+                          const rate = rates[code] ?? 1.0;
+                          const rateStr = code === 'EUR' ? 'Base' : code === 'JPY' ? `¥${rate.toFixed(1)}` : rate.toFixed(3);
+                          const isCurrent = currency === code;
+
+                          return (
+                            <button
+                              key={code}
+                              onClick={() => {
+                                setCurrency(code);
+                                setCurrencyDropdownOpen(false);
+                              }}
+                              className={`w-full text-left px-3.5 py-1.5 text-xs flex items-center justify-between tracking-wide transition-colors ${
+                                isCurrent 
+                                  ? 'bg-[#EBE7DE] text-[#16181A] font-semibold' 
+                                  : 'text-neutral-700 hover:bg-[#FAF8F5]/60 hover:text-[#16181A]'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <span className="text-sm leading-none" role="img" aria-label={meta.name}>
+                                  {meta.flag}
+                                </span>
+                                <span className="font-semibold text-neutral-900">{meta.code}</span>
+                                <span className="text-[10px] text-neutral-400 font-mono">({meta.symbol})</span>
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[10px] text-neutral-500 font-mono">{rateStr}</span>
+                                {isCurrent && <span className="text-[#8C6D37] text-[10px]">●</span>}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="pt-1.5 border-t border-[#EBE7DE] px-2 pb-1">
                         <button
-                          key={code}
+                          type="button"
                           onClick={() => {
-                            setCurrency(code);
                             setCurrencyDropdownOpen(false);
+                            onOpenCurrencyConverter?.();
                           }}
-                          className={`w-full text-left px-3.5 py-1.5 text-xs flex items-center justify-between tracking-wide transition-colors ${
-                            currency === code 
-                              ? 'bg-[#EBE7DE] text-[#16181A] font-semibold' 
-                              : 'text-neutral-700 hover:bg-[#FAF8F5]/60 hover:text-[#16181A]'
-                          }`}
+                          className="w-full py-1.5 px-2 bg-[#16181A] hover:bg-[#8C6D37] text-white text-[10px] uppercase tracking-wider font-semibold flex items-center justify-center gap-1.5 transition-colors"
                         >
-                          <span>{EXCHANGE_RATES[code].label}</span>
-                          {currency === code && <span className="text-[#8C6D37] text-[10px]">●</span>}
+                          <Calculator className="w-3 h-3" />
+                          <span>Currency Converter Helper</span>
                         </button>
-                      ))}
+                      </div>
                     </div>
                   </>
                 )}
@@ -535,10 +592,49 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             </div>
 
-            <div className="pt-6 border-t border-[#EBE7DE]">
-              <div className="text-[11px] text-neutral-500 mb-3 tracking-wide">
-                Primary Currency: <span className="font-semibold text-neutral-800">{currency}</span>
+            <div className="pt-5 border-t border-[#EBE7DE] space-y-3">
+              <div className="flex items-center justify-between text-[11px] text-neutral-500 tracking-wide">
+                <span>Display Currency:</span>
+                <span className="font-semibold text-neutral-900 flex items-center gap-1">
+                  {CURRENCY_METADATA[currency]?.flag} {currency} ({CURRENCY_METADATA[currency]?.symbol})
+                </span>
               </div>
+
+              {/* 8 Currency Toggle Grid */}
+              <div className="grid grid-cols-4 gap-1.5">
+                {ALL_CURRENCIES.map((code) => {
+                  const meta = CURRENCY_METADATA[code];
+                  const isCurrent = currency === code;
+                  return (
+                    <button
+                      key={code}
+                      onClick={() => setCurrency(code)}
+                      className={`p-1.5 text-center border rounded-xs transition-colors ${
+                        isCurrent
+                          ? 'border-[#8C6D37] bg-white font-bold text-[#8C6D37] shadow-xs ring-1 ring-[#8C6D37]'
+                          : 'border-[#EBE7DE] bg-[#FAF8F5] text-neutral-700 hover:border-neutral-400'
+                      }`}
+                    >
+                      <span className="text-sm block leading-none">{meta.flag}</span>
+                      <span className="text-[10px] font-mono font-semibold block mt-0.5">{code}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Open Currency Converter Helper */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenCurrencyConverter?.();
+                }}
+                className="w-full py-2 bg-[#FAF8F5] hover:bg-neutral-100 border border-[#8C6D37] text-[#8C6D37] text-xs uppercase tracking-wider font-semibold transition-colors flex items-center justify-center gap-1.5"
+              >
+                <Calculator className="w-3.5 h-3.5" />
+                <span>Currency Converter Helper</span>
+              </button>
+
               <button
                 onClick={() => {
                   onOpenAdmin();

@@ -1,135 +1,35 @@
 import fs from 'fs';
 import path from 'path';
-import { INITIAL_PRODUCTS, BRAND_COLLECTIONS } from '../src/data/products.ts';
+import { INITIAL_PRODUCTS } from '../src/data/products.ts';
+import { generateAllSitemapsBundle, SITE_DOMAIN } from '../src/utils/sitemapGenerator.ts';
 
-const DOMAIN = 'https://aureliaandcrown.com';
-const TODAY = new Date().toISOString().split('T')[0];
-
-function escapeXml(unsafe: string): string {
-  return unsafe.replace(/[<>&'"]/g, (c) => {
-    switch (c) {
-      case '<': return '&lt;';
-      case '>': return '&gt;';
-      case '&': return '&amp;';
-      case '\'': return '&apos;';
-      case '"': return '&quot;';
-      default: return c;
-    }
-  });
-}
-
-export function generateSitemaps() {
+export function runSitemapGenerator() {
   const publicDir = path.resolve(process.cwd(), 'public');
-
-  // 1. Pages Sitemap
-  const staticPages = [
-    { path: '/', priority: '1.0', changefreq: 'daily' },
-    { path: '/shop', priority: '0.9', changefreq: 'daily' },
-    { path: '/watches', priority: '0.9', changefreq: 'daily' },
-    { path: '/jewellery', priority: '0.9', changefreq: 'daily' },
-    { path: '/new-arrivals', priority: '0.8', changefreq: 'daily' },
-    { path: '/collections', priority: '0.8', changefreq: 'weekly' },
-    { path: '/private-clients', priority: '0.7', changefreq: 'monthly' },
-    { path: '/authentication', priority: '0.8', changefreq: 'monthly' },
-    { path: '/about', priority: '0.6', changefreq: 'monthly' },
-    { path: '/contact', priority: '0.7', changefreq: 'monthly' },
-    { path: '/shipping', priority: '0.6', changefreq: 'monthly' },
-    { path: '/terms', priority: '0.5', changefreq: 'monthly' },
-    { path: '/privacy', priority: '0.5', changefreq: 'monthly' },
-    { path: '/order-tracking', priority: '0.5', changefreq: 'monthly' },
-  ];
-
-  let pagesXml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-  pagesXml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-  for (const page of staticPages) {
-    pagesXml += `  <url>\n`;
-    pagesXml += `    <loc>${DOMAIN}${page.path}</loc>\n`;
-    pagesXml += `    <lastmod>${TODAY}</lastmod>\n`;
-    pagesXml += `    <changefreq>${page.changefreq}</changefreq>\n`;
-    pagesXml += `    <priority>${page.priority}</priority>\n`;
-    pagesXml += `  </url>\n`;
+  if (!fs.existsSync(publicDir)) {
+    fs.mkdirSync(publicDir, { recursive: true });
   }
-  pagesXml += `</urlset>\n`;
-  fs.writeFileSync(path.join(publicDir, 'sitemap-pages.xml'), pagesXml, 'utf-8');
 
-  // 2. Categories & Collections Sitemap
-  const categories = [
-    ...BRAND_COLLECTIONS.map(b => ({
-      path: `/collections/${b.id}`,
-      name: b.name,
-      priority: '0.8',
-      changefreq: 'weekly'
-    })),
-    { path: '/jewellery/rings', name: 'Fine Diamond Rings & Bands', priority: '0.7', changefreq: 'weekly' },
-    { path: '/jewellery/bracelets', name: 'Bracelets & Tennis Bangles', priority: '0.7', changefreq: 'weekly' },
-    { path: '/jewellery/necklaces', name: 'Necklaces & Pendants', priority: '0.7', changefreq: 'weekly' },
-    { path: '/jewellery/earrings', name: 'Diamond & Gemstone Earrings', priority: '0.7', changefreq: 'weekly' },
-    { path: '/watches/rolex', name: 'Rolex Certified Pre-Owned', priority: '0.8', changefreq: 'daily' },
-    { path: '/watches/patek-philippe', name: 'Patek Philippe Complications', priority: '0.8', changefreq: 'daily' },
-    { path: '/watches/audemars-piguet', name: 'Audemars Piguet Royal Oak', priority: '0.8', changefreq: 'daily' },
-    { path: '/watches/cartier', name: 'Cartier Horlogerie', priority: '0.8', changefreq: 'daily' },
-    { path: '/watches/omega', name: 'Omega Speedmaster & Seamaster', priority: '0.8', changefreq: 'daily' },
-  ];
+  const bundle = generateAllSitemapsBundle(INITIAL_PRODUCTS, SITE_DOMAIN);
 
-  let catXml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-  catXml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-  for (const cat of categories) {
-    catXml += `  <url>\n`;
-    catXml += `    <loc>${DOMAIN}${cat.path}</loc>\n`;
-    catXml += `    <lastmod>${TODAY}</lastmod>\n`;
-    catXml += `    <changefreq>${cat.changefreq}</changefreq>\n`;
-    catXml += `    <priority>${cat.priority}</priority>\n`;
-    catXml += `  </url>\n`;
+  // Write Master Sitemap Index
+  fs.writeFileSync(path.join(publicDir, bundle.masterIndex.filename), bundle.masterIndex.content, 'utf-8');
+
+  // Write Sub-Sitemaps
+  for (const sub of bundle.subSitemaps) {
+    fs.writeFileSync(path.join(publicDir, sub.filename), sub.content, 'utf-8');
   }
-  catXml += `</urlset>\n`;
-  fs.writeFileSync(path.join(publicDir, 'sitemap-categories.xml'), catXml, 'utf-8');
 
-  // 3. Products Sitemap (with Google Image Sitemaps extension)
-  let prodXml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-  prodXml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n`;
-  
-  for (const product of INITIAL_PRODUCTS) {
-    const slug = product.slug || product.id;
-    const productUrl = `${DOMAIN}/product/${slug}`;
-    prodXml += `  <url>\n`;
-    prodXml += `    <loc>${productUrl}</loc>\n`;
-    prodXml += `    <lastmod>${TODAY}</lastmod>\n`;
-    prodXml += `    <changefreq>daily</changefreq>\n`;
-    prodXml += `    <priority>0.8</priority>\n`;
-    
-    if (product.images && product.images.length > 0) {
-      for (const imgUrl of product.images) {
-        prodXml += `    <image:image>\n`;
-        prodXml += `      <image:loc>${escapeXml(imgUrl)}</image:loc>\n`;
-        prodXml += `      <image:title>${escapeXml(product.name)}</image:title>\n`;
-        prodXml += `      <image:caption>${escapeXml(`${product.brand} - ${product.description.slice(0, 160)}`)}</image:caption>\n`;
-        prodXml += `    </image:image>\n`;
-      }
-    }
-    prodXml += `  </url>\n`;
+  // Write Robots.txt
+  fs.writeFileSync(path.join(publicDir, 'robots.txt'), bundle.robotsTxt, 'utf-8');
+
+  console.log(`[Sitemap Generator] Successfully generated:`);
+  console.log(`  ✓ ${bundle.masterIndex.filename} (Master Index)`);
+  for (const sub of bundle.subSitemaps) {
+    console.log(`  ✓ ${sub.filename} (${sub.entriesCount} entries)`);
   }
-  prodXml += `</urlset>\n`;
-  fs.writeFileSync(path.join(publicDir, 'sitemap-products.xml'), prodXml, 'utf-8');
-
-  // 4. Master Sitemap Index
-  let indexXml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-  indexXml += `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-  indexXml += `  <sitemap>\n`;
-  indexXml += `    <loc>${DOMAIN}/sitemap-pages.xml</loc>\n`;
-  indexXml += `    <lastmod>${TODAY}</lastmod>\n`;
-  indexXml += `  </sitemap>\n`;
-  indexXml += `  <sitemap>\n`;
-  indexXml += `    <loc>${DOMAIN}/sitemap-categories.xml</loc>\n`;
-  indexXml += `    <lastmod>${TODAY}</lastmod>\n`;
-  indexXml += `  </sitemap>\n`;
-  indexXml += `  <sitemap>\n`;
-  indexXml += `    <loc>${DOMAIN}/sitemap-products.xml</loc>\n`;
-  indexXml += `    <lastmod>${TODAY}</lastmod>\n`;
-  indexXml += `  </sitemap>\n`;
-  indexXml += `</sitemapindex>\n`;
-  fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), indexXml, 'utf-8');
-
-  console.log(`Successfully generated sitemaps for ${INITIAL_PRODUCTS.length} products, ${categories.length} categories, and ${staticPages.length} pages.`);
+  console.log(`  ✓ robots.txt with sitemap reference link`);
+  console.log(`  → Total URLs indexed: ${bundle.stats.totalUrlsIndexed}`);
+  console.log(`  → Total images tagged: ${bundle.stats.totalImagesIndexed}`);
 }
 
-generateSitemaps();
+runSitemapGenerator();

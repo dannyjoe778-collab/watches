@@ -10,8 +10,59 @@ function apiFormsPlugin(): Plugin {
   return {
     name: 'api-forms-middleware',
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
+      server.middlewares.use(async (req, res, next) => {
         const url = req.url || '';
+
+        if (url.startsWith('/api/generate-sitemap') || url.startsWith('/api/sitemap/generate')) {
+          try {
+            const fs = await import('fs');
+            const path = await import('path');
+            const { INITIAL_PRODUCTS } = await import('./src/data/products.ts');
+            const { generateAllSitemapsBundle, SITE_DOMAIN } = await import('./src/utils/sitemapGenerator.ts');
+
+            let customProducts = INITIAL_PRODUCTS;
+            if (req.method === 'POST') {
+              let bodyStr = '';
+              for await (const chunk of req) {
+                bodyStr += chunk;
+              }
+              try {
+                const body = JSON.parse(bodyStr || '{}');
+                if (Array.isArray(body.products) && body.products.length > 0) {
+                  customProducts = body.products;
+                }
+              } catch (e) {}
+            }
+
+            const publicDir = path.resolve(process.cwd(), 'public');
+            const bundle = generateAllSitemapsBundle(customProducts, SITE_DOMAIN);
+
+            fs.writeFileSync(path.join(publicDir, bundle.masterIndex.filename), bundle.masterIndex.content, 'utf-8');
+            for (const sub of bundle.subSitemaps) {
+              fs.writeFileSync(path.join(publicDir, sub.filename), sub.content, 'utf-8');
+            }
+            fs.writeFileSync(path.join(publicDir, 'robots.txt'), bundle.robotsTxt, 'utf-8');
+
+            res.setHeader('Content-Type', 'application/json');
+            res.statusCode = 200;
+            res.end(JSON.stringify({
+              success: true,
+              message: 'Sitemaps and robots.txt generated successfully.',
+              stats: bundle.stats,
+              generatedAt: bundle.generatedAt,
+              sitemapUrl: `${SITE_DOMAIN}/sitemap.xml`,
+              robotsUrl: `${SITE_DOMAIN}/robots.txt`,
+            }));
+            return;
+          } catch (err: any) {
+            console.error('[API dev server] Sitemap generation error:', err);
+            res.setHeader('Content-Type', 'application/json');
+            res.statusCode = 500;
+            res.end(JSON.stringify({ success: false, error: err?.message || 'Sitemap generation error' }));
+            return;
+          }
+        }
+
         if (url.startsWith('/api/forms') || url.startsWith('/api/send-email') || url.startsWith('/api/contact')) {
           if (req.method === 'POST') {
             let bodyStr = '';

@@ -1,4 +1,4 @@
-export type CurrencyCode = 'EUR' | 'GBP' | 'CHF' | 'USD';
+export type CurrencyCode = 'EUR' | 'USD' | 'GBP' | 'CHF' | 'AUD' | 'CAD' | 'JPY' | 'SGD';
 
 export type ProductType = 'watch' | 'jewellery';
 

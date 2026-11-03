@@ -449,6 +449,12 @@ export const CartPage: React.FC<CartPageProps> = ({
                     {formatPrice(finalTotalEUR, currency)}
                   </span>
                 </div>
+                {currency !== 'EUR' && (
+                  <div className="text-[10px] text-neutral-500 font-light flex items-center justify-between">
+                    <span>Live ExchangeRate-API rate applied</span>
+                    <span className="font-mono">Base: €{Math.round(finalTotalEUR).toLocaleString('de-DE')}</span>
+                  </div>
+                )}
 
                 {/* Maison 0% Payment Plan Box */}
                 <div className="p-3.5 bg-[#8C6D37]/10 border border-[#8C6D37]/35 space-y-1.5">

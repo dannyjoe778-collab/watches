@@ -48,12 +48,29 @@ import { submitForm } from './services/formService';
 import { AdminDashboard } from './components/AdminDashboard';
 import { Footer } from './components/Footer';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
+import { CurrencyConverterModal } from './components/CurrencyConverterModal';
+import { fetchLiveExchangeRates } from './utils/currency';
 import { Check, ShieldCheck, Sparkles } from 'lucide-react';
 
 export default function App() {
   // Navigation & View States
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
   const [currency, setCurrency] = useState<CurrencyCode>('EUR');
+  const [isCurrencyModalOpen, setIsCurrencyModalOpen] = useState(false);
+  const [currencyModalInitialEUR, setCurrencyModalInitialEUR] = useState<number | undefined>(undefined);
+  const [currencyModalProductName, setCurrencyModalProductName] = useState<string | undefined>(undefined);
+
+  // Initialize and pre-fetch real-time exchange rates via ExchangeRate-API
+  useEffect(() => {
+    fetchLiveExchangeRates();
+  }, []);
+
+  const handleOpenCurrencyConverter = (amountEUR?: number, name?: string) => {
+    setCurrencyModalInitialEUR(amountEUR);
+    setCurrencyModalProductName(name);
+    setIsCurrencyModalOpen(true);
+  };
+
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
   const [brandFilter, setBrandFilter] = useState<string>('all');
@@ -546,6 +563,8 @@ export default function App() {
         onOpenCart={() => setIsCartOpen(true)}
         onOpenWishlist={() => setIsWishlistOpen(true)}
         onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenAdmin={() => handleTabChange('admin')}
+        onOpenCurrencyConverter={() => handleOpenCurrencyConverter()}
       />
 
       {/* Main Content Area */}
@@ -571,6 +590,7 @@ export default function App() {
             onRequestConsultation={(prod) => handleOpenConsultationModal(prod)}
             isWishlisted={wishlistIds.includes(selectedProduct.id)}
             onToggleWishlist={handleToggleWishlist}
+            onOpenCurrencyConverter={handleOpenCurrencyConverter}
           />
         ) : activeTab === 'cart' ? (
           /* Shopping Cart Page */
@@ -801,6 +821,19 @@ export default function App() {
           setConsultationProduct(null);
         }}
         onSubmitConsultation={handleSubmitConsultation}
+      />
+
+      {/* Real-Time ExchangeRate-API Currency Converter Helper Modal */}
+      <CurrencyConverterModal
+        isOpen={isCurrencyModalOpen}
+        onClose={() => setIsCurrencyModalOpen(false)}
+        activeCurrency={currency}
+        onSelectCurrency={(newCode) => {
+          setCurrency(newCode);
+          showToast(`Catalogue pricing converted to ${newCode}`);
+        }}
+        initialAmountEUR={currencyModalInitialEUR}
+        productContextName={currencyModalProductName}
       />
 
       {/* Footer */}

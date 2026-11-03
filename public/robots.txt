@@ -1,13 +1,20 @@
-# Robots.txt for Aurelia & Crown (Haute Horlogerie & Fine Jewellery)
-# https://aureliaandcrown.com
+# Robots.txt for Aurelia & Crown
+# Haute Horlogerie & Fine Jewellery Specialist
+# Official Domain: https://aureliaandcrown.com
+# Google Search Console Verified
 
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
+Disallow: /checkout
+Disallow: /cart
 
-# Sitemaps
+# Crawl Delay for Resource Conservation
+Crawl-delay: 1
+
+# Major Search Engine Sitemaps
 Sitemap: https://aureliaandcrown.com/sitemap.xml
-Sitemap: https://aureliaandcrown.com/sitemap-pages.xml
-Sitemap: https://aureliaandcrown.com/sitemap-categories.xml
 Sitemap: https://aureliaandcrown.com/sitemap-products.xml
+Sitemap: https://aureliaandcrown.com/sitemap-categories.xml
+Sitemap: https://aureliaandcrown.com/sitemap-pages.xml

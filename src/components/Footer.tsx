@@ -98,6 +98,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onSelectCollection
               <li><button onClick={() => setActiveTab('jewellery')} className="hover:text-[#FAF8F5] transition-colors">Fine Jewellery</button></li>
               <li><button onClick={() => setActiveTab('new-arrivals')} className="hover:text-[#FAF8F5] transition-colors">New Arrivals</button></li>
               <li><button onClick={() => setActiveTab('collections')} className="hover:text-[#FAF8F5] transition-colors">Curated Collections</button></li>
+              <li><button onClick={() => setActiveTab('order-tracking')} className="hover:text-[#FAF8F5] transition-colors">Track Order & Consignment</button></li>
             </ul>
           </div>
 
@@ -124,7 +125,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onSelectCollection
             <ul className="space-y-1.5 text-neutral-400 text-[11px]">
               <li><button onClick={() => setActiveTab('authentication')} className="hover:text-[#FAF8F5] transition-colors">8-Point Verification Guarantee</button></li>
               <li><button onClick={() => setActiveTab('shipping')} className="hover:text-[#FAF8F5] transition-colors">Insured Armoured Shipping</button></li>
-              <li><button onClick={() => setActiveTab('order-tracking')} className="hover:text-[#FAF8F5] transition-colors">Consignment Tracking</button></li>
+              <li><button onClick={() => setActiveTab('order-tracking')} className="hover:text-[#FAF8F5] transition-colors font-medium text-neutral-200">Track Order Status & Authentication</button></li>
               <li><button onClick={() => setActiveTab('private-clients')} className="hover:text-[#FAF8F5] transition-colors">Private Client Services</button></li>
               <li><button onClick={() => setActiveTab('terms')} className="hover:text-[#FAF8F5] transition-colors">Terms of Sale</button></li>
               <li><button onClick={() => setActiveTab('privacy')} className="hover:text-[#FAF8F5] transition-colors">Privacy Policy (GDPR)</button></li>
@@ -194,6 +195,10 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onSelectCollection
               <button onClick={() => setActiveTab('privacy')} className="hover:text-[#C5A880] transition-colors">Privacy</button>
               <span className="text-neutral-700">•</span>
               <button onClick={() => setActiveTab('contact')} className="hover:text-[#C5A880] transition-colors">Contact</button>
+              <span className="text-neutral-700">•</span>
+              <button onClick={() => setActiveTab('order-tracking')} className="hover:text-[#C5A880] transition-colors">Order Tracking</button>
+              <span className="text-neutral-700">•</span>
+              <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A880] transition-colors">Sitemap</a>
             </div>
             <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-neutral-500 font-mono">
               <span>EUR</span>

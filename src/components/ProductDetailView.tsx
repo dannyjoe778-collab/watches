@@ -21,7 +21,8 @@ import {
   Sparkles,
   Share2,
   Calendar,
-  Phone
+  Phone,
+  Calculator
 } from 'lucide-react';
 import { MAISON_CONTACT } from '../data/contactInfo';
 import { WhatsAppIcon, WhatsAppClickButton } from './WhatsAppWidget';
@@ -36,6 +37,7 @@ interface ProductDetailViewProps {
   isWishlisted: boolean;
   onToggleWishlist: (productId: string) => void;
   onViewCart?: () => void;
+  onOpenCurrencyConverter?: (amountEUR?: number, name?: string) => void;
 }
 
 export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
@@ -47,7 +49,8 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   onRequestConsultation,
   isWishlisted,
   onToggleWishlist,
-  onViewCart
+  onViewCart,
+  onOpenCurrencyConverter
 }) => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedMaterial, setSelectedMaterial] = useState<string>(
@@ -350,6 +353,21 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 <p className="text-[11px] text-neutral-500 font-light leading-relaxed">
                   {getCurrencyDisclaimer(currency)}
                 </p>
+
+                <div className="pt-2.5 pb-0.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#EBE7DE]/70 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => onOpenCurrencyConverter?.(product.priceEUR, `${product.brand} ${product.title}`)}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#8C6D37] hover:underline"
+                  >
+                    <Calculator className="w-3.5 h-3.5" />
+                    <span>Currency Converter Helper (8 Currencies)</span>
+                  </button>
+                  <span className="text-[10px] text-emerald-800 font-mono flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    ExchangeRate-API Live
+                  </span>
+                </div>
 
                 {/* Maison 0% Payment Plan Widget */}
                 {!isSoldOrReserved && (

@@ -17,8 +17,10 @@ import {
   Sliders,
   DollarSign,
   Lock,
-  ArrowLeft
+  ArrowLeft,
+  Globe
 } from 'lucide-react';
+import { SitemapManager } from './SitemapManager';
 
 interface AdminDashboardProps {
   products: Product[];
@@ -45,7 +47,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onUpdateConsultationStatus,
   onClose
 }) => {
-  const [activeTab, setActiveTab] = useState<'inventory' | 'orders' | 'consultations' | 'new-product'>('inventory');
+  const [activeTab, setActiveTab] = useState<'inventory' | 'orders' | 'consultations' | 'new-product' | 'seo-sitemaps'>('inventory');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
   // New Product Form State
@@ -217,6 +219,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Catalogue New Piece</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('seo-sitemaps')}
+            className={`pb-3 px-4 transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+              activeTab === 'seo-sitemaps' 
+                ? 'text-[#8C6D37] border-b-2 border-[#8C6D37]' 
+                : 'text-neutral-500 hover:text-neutral-900'
+            }`}
+          >
+            <Globe className="w-3.5 h-3.5" />
+            <span>Sitemaps & SEO Crawl</span>
           </button>
         </div>
 
@@ -563,6 +576,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </button>
             </form>
           </div>
+        )}
+
+        {/* TAB 5: Sitemaps & SEO Crawler Management */}
+        {activeTab === 'seo-sitemaps' && (
+          <SitemapManager products={products} />
         )}
 
         {/* Edit Modal */}
