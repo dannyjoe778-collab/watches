@@ -18,6 +18,10 @@ export const FAQSection: React.FC = () => {
       answer: "Absolutely. We offer private viewings by appointment at our discrete London, Paris, Geneva, and Milan salons. Please contact our advisory team or use the 'Request Consultation' feature to arrange a private viewing of your selected pieces."
     },
     {
+      question: "What payment methods do you accept?",
+      answer: "We accept payment through direct Bank Transfer (SEPA Instant and SWIFT wire transfer to our segregated European escrow account) as well as USDT (Tether USD), BTC (Bitcoin), and USDC (USD Coin). For all USDT, BTC, and USDC settlements, the rate is locked at checkout and held in multi-signature escrow until insured delivery is completed."
+    },
+    {
       question: "Do you purchase or accept trade-ins for luxury timepieces?",
       answer: "We do. Our valuation experts provide competitive, market-reflective offers for rare, discontinued, and highly collectible timepieces or fine jewellery. You may trade-in against a new acquisition or sell directly to us through a confidential private treaty."
     }

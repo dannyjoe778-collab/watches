@@ -334,7 +334,7 @@ export default function App() {
       },
       'checkout': {
         title: 'Secure Luxury Checkout | Aurelia & Crown',
-        desc: 'Complete your order with SEPA escrow wire transfer, 0% Maison installment plans, or encrypted card payment.'
+        desc: 'Complete your order with Bank transfer, USDT, BTC, or USDC escrow settlement.'
       },
       'admin': {
         title: 'Inventory & Operations Desk | Aurelia & Crown',

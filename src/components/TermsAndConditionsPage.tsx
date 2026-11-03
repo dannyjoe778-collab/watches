@@ -165,13 +165,15 @@ export const TermsAndConditionsPage: React.FC<TermsAndConditionsPageProps> = ({ 
                   Prices are listed in Euros (EUR) with live reference conversions provided in British Pounds (GBP), Swiss Francs (CHF), and US Dollars (USD). Under European Margin Scheme legislation (Council Directive 2006/112/EC), VAT on pre-owned collector items is included where applicable without deductible input VAT.
                 </p>
                 <p>
-                  To ensure maximum client security, payments may be completed via:
+                  To ensure maximum client security and discretion, payments are accepted strictly through:
                 </p>
                 <ul className="list-disc list-inside space-y-1.5 pl-2 text-xs text-neutral-700">
-                  <li>Direct SEPA Instant / SWIFT Wire Transfer to our segregated European custody account</li>
-                  <li>Secure Escrow arrangement via accredited notary or European escrow partner</li>
-                  <li>In-person settlement at our Paris, Geneva, or London Private Salons</li>
-                  <li>High-limit 3D Secure verified credit cards for purchases up to €25,000</li>
+                  <li><strong>Direct Bank Transfer:</strong> SEPA Instant and SWIFT international wire transfer to our segregated European custody account (ING Bank N.V., Netherlands)</li>
+                  <li><strong>USDT (Tether USD):</strong> Institutional stablecoin settlement on Tron (TRC-20) or Ethereum (ERC-20) networks</li>
+                  <li><strong>BTC (Bitcoin):</strong> Blockchain-authenticated transfer on Bitcoin Mainnet (Native SegWit / Taproot)</li>
+                  <li><strong>USDC (USD Coin):</strong> Regulated US-dollar digital asset on Ethereum (ERC-20), Solana (SPL), or Polygon (PoS)</li>
+                  <li><strong>Private Salon Settlement:</strong> In-person verified settlement at our Paris, Geneva, or London Salons</li>
+                  <li><strong>Maison 0% Installment Agreements:</strong> 3 to 24 month customized payment schedules with zero interest</li>
                 </ul>
               </div>
             </section>

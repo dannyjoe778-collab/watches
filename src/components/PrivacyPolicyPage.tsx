@@ -198,7 +198,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ setActiveT
               </h2>
               <div className="text-sm text-neutral-600 font-light space-y-3">
                 <p>
-                  AURELIA & CROWN does not store complete debit or credit card credentials on our servers. All digital payment transactions are tokenized and processed via tier-1 PCI-DSS Level 1 certified banking partners and European SEPA clearing facilities with 256-bit TLS encryption.
+                  AURELIA & CROWN processes transactions strictly via direct European Bank Transfer (SEPA / SWIFT) and digital settlements (USDT, BTC, and USDC). Banking transactions are conducted via segregated institutional custody accounts at ING Bank N.V. with 256-bit TLS encryption. USDT, BTC, and USDC settlements are confirmed on-chain and safeguarded by institutional multi-signature custody until order delivery.
                 </p>
               </div>
             </section>

@@ -307,7 +307,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   Escrow Protection
                 </span>
                 <span className="text-[10px] text-neutral-500 font-light">
-                  SEPA / Wire Security
+                  Bank & Escrow Settlement
                 </span>
               </div>
             </div>

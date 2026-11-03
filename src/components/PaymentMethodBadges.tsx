@@ -4,12 +4,14 @@ interface PaymentMethodBadgeProps {
   className?: string;
   variant?: 'dark' | 'light' | 'mono';
   size?: 'sm' | 'md' | 'lg';
+  showLabels?: boolean;
 }
 
 export const PaymentMethodBadges: React.FC<PaymentMethodBadgeProps> = ({
   className = '',
   variant = 'dark',
-  size = 'md'
+  size = 'md',
+  showLabels = true
 }) => {
   const sizeClasses = {
     sm: 'h-6 px-2 text-[10px]',
@@ -23,90 +25,68 @@ export const PaymentMethodBadges: React.FC<PaymentMethodBadgeProps> = ({
 
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
-      {/* Visa */}
+      {/* Bank Transfer (SEPA / SWIFT) */}
       <div 
-        title="Visa"
-        className={`inline-flex items-center justify-center rounded-sm border font-bold tracking-wider ${sizeClasses} ${containerBg} hover:border-[#C5A880]/60 transition-colors`}
+        title="Direct Bank Transfer (SEPA & SWIFT Wire)"
+        className={`inline-flex items-center justify-center rounded-sm border font-semibold ${sizeClasses} ${containerBg} hover:border-[#C5A880]/60 transition-colors`}
       >
-        <span className="font-serif italic font-black text-blue-400 tracking-tighter text-xs">
-          VISA
-        </span>
-      </div>
-
-      {/* Mastercard */}
-      <div 
-        title="Mastercard"
-        className={`inline-flex items-center justify-center rounded-sm border ${sizeClasses} ${containerBg} hover:border-[#C5A880]/60 transition-colors`}
-      >
-        <div className="flex items-center -space-x-1.5 mr-1.5">
-          <div className="w-3.5 h-3.5 rounded-full bg-[#EB001B] opacity-90" />
-          <div className="w-3.5 h-3.5 rounded-full bg-[#F79E1B] opacity-90" />
-        </div>
-        <span className="font-medium text-[10px] tracking-tight">Mastercard</span>
-      </div>
-
-      {/* American Express */}
-      <div 
-        title="American Express"
-        className={`inline-flex items-center justify-center rounded-sm border font-bold ${sizeClasses} ${containerBg} hover:border-[#C5A880]/60 transition-colors`}
-      >
-        <span className="bg-[#006FCF] text-white px-1 py-0.2 rounded-xs text-[9px] font-sans font-black tracking-wider">
-          AMEX
-        </span>
-      </div>
-
-      {/* Apple Pay */}
-      <div 
-        title="Apple Pay"
-        className={`inline-flex items-center justify-center rounded-sm border font-medium ${sizeClasses} ${containerBg} hover:border-[#C5A880]/60 transition-colors`}
-      >
-        <svg className="w-3 h-3 fill-current mr-1 mb-0.5" viewBox="0 0 170 170">
-          <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.69-3.04-7.67-7.81-11.96-14.34-6.43-9.79-11.37-20.9-14.82-33.34-3.45-12.44-5.18-23.75-5.18-33.93 0-14.07 3.53-25.75 10.58-35.03 7.05-9.28 16.03-14.06 26.94-14.34 5.34 0 11.16 1.48 17.46 4.45 6.3 2.97 10.22 4.51 11.75 4.63 1.23-.12 5.33-1.74 12.31-4.87 6.98-3.13 12.82-4.53 17.52-4.19 12.98.68 23.36 5.56 31.14 14.65-11.36 6.86-16.92 16.29-16.68 28.29.24 9.4 3.86 17.34 10.87 23.82 4.15 3.88 8.91 6.64 14.28 8.28-2.61 7.69-5.78 15.42-9.5 23.19zM119.22 33.14c0-7.37 2.65-14.48 7.95-21.32 5.3-6.84 11.97-11.23 20.02-13.18.3 1.36.45 2.66.45 3.91 0 7.42-2.8 14.59-8.4 21.52-5.6 6.93-12.44 11.25-20.52 12.97-.24-1.3-.36-2.6-.36-3.9z" />
+        <svg className="w-3.5 h-3.5 mr-1.5 text-[#C5A880] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 21h18"/>
+          <path d="M3 10h18"/>
+          <path d="M5 6l7-3 7 3"/>
+          <path d="M4 10v11"/>
+          <path d="M20 10v11"/>
+          <path d="M8 14v4"/>
+          <path d="M12 14v4"/>
+          <path d="M16 14v4"/>
         </svg>
-        <span className="font-semibold text-[11px] tracking-tight">Pay</span>
+        <span className="font-medium tracking-tight">Bank Transfer</span>
+        <span className="text-[9px] uppercase tracking-wider text-neutral-400 ml-1 font-mono">SEPA/SWIFT</span>
       </div>
 
-      {/* Google Pay */}
+      {/* USDT (Tether) */}
       <div 
-        title="Google Pay"
-        className={`inline-flex items-center justify-center rounded-sm border font-medium ${sizeClasses} ${containerBg} hover:border-[#C5A880]/60 transition-colors`}
+        title="USDT (Tether USD - TRC20 / ERC20)"
+        className={`inline-flex items-center justify-center rounded-sm border font-semibold ${sizeClasses} ${containerBg} hover:border-[#26A17B]/60 transition-colors`}
       >
-        <span className="font-bold text-[#4285F4] mr-0.5">G</span>
-        <span className="font-semibold text-[11px] tracking-tight">Pay</span>
-      </div>
-
-      {/* SEPA Wire */}
-      <div 
-        title="SEPA Instant Wire Transfer"
-        className={`inline-flex items-center justify-center rounded-sm border font-semibold ${sizeClasses} ${containerBg} hover:border-[#C5A880]/60 transition-colors`}
-      >
-        <span className="text-[#003399] dark:text-[#3B82F6] font-black tracking-widest text-[10px] mr-1">
-          SEPA
+        <span className="w-4 h-4 rounded-full bg-[#26A17B] text-white flex items-center justify-center text-[9px] font-black mr-1.5 flex-shrink-0 font-sans shadow-xs">
+          ₮
         </span>
-        <span className="text-[9px] uppercase tracking-wider text-neutral-400">Instant</span>
+        <span className="font-bold text-[#26A17B] tracking-tight">USDT</span>
+        {showLabels && <span className="text-[9px] text-neutral-400 ml-1 font-mono">TRC/ERC</span>}
       </div>
 
-      {/* Bank Wire / SWIFT */}
+      {/* BTC (Bitcoin) */}
       <div 
-        title="Bank Wire / SWIFT Escrow"
-        className={`inline-flex items-center justify-center rounded-sm border font-semibold ${sizeClasses} ${containerBg} hover:border-[#C5A880]/60 transition-colors`}
+        title="BTC (Bitcoin Native)"
+        className={`inline-flex items-center justify-center rounded-sm border font-semibold ${sizeClasses} ${containerBg} hover:border-[#F7931A]/60 transition-colors`}
       >
-        <span className="text-[#C5A880] font-mono font-bold text-[10px] tracking-wider">
-          SWIFT
+        <span className="w-4 h-4 rounded-full bg-[#F7931A] text-white flex items-center justify-center text-[10px] font-black mr-1.5 flex-shrink-0 font-serif shadow-xs">
+          ₿
         </span>
+        <span className="font-bold text-[#F7931A] tracking-tight">BTC</span>
+        {showLabels && <span className="text-[9px] text-neutral-400 ml-1 font-mono">Bitcoin</span>}
       </div>
 
-      {/* UnionPay */}
+      {/* USDC (USD Coin) */}
       <div 
-        title="UnionPay"
-        className={`inline-flex items-center justify-center rounded-sm border ${sizeClasses} ${containerBg} hover:border-[#C5A880]/60 transition-colors`}
+        title="USDC (USD Coin - ERC20 / Solana)"
+        className={`inline-flex items-center justify-center rounded-sm border font-semibold ${sizeClasses} ${containerBg} hover:border-[#2775CA]/60 transition-colors`}
       >
-        <div className="flex items-center -space-x-1 mr-1">
-          <div className="w-2.5 h-3 bg-[#DE2910] rounded-xs transform -skew-x-12" />
-          <div className="w-2.5 h-3 bg-[#004A97] rounded-xs transform -skew-x-12" />
-          <div className="w-2.5 h-3 bg-[#007B3D] rounded-xs transform -skew-x-12" />
-        </div>
-        <span className="font-bold text-[9px] tracking-tight">UnionPay</span>
+        <span className="w-4 h-4 rounded-full bg-[#2775CA] text-white flex items-center justify-center text-[9px] font-black mr-1.5 flex-shrink-0 font-sans shadow-xs">
+          $
+        </span>
+        <span className="font-bold text-[#2775CA] tracking-tight">USDC</span>
+        {showLabels && <span className="text-[9px] text-neutral-400 ml-1 font-mono">USD Coin</span>}
+      </div>
+
+      {/* Encrypted Escrow Seal */}
+      <div 
+        title="Institutional Escrow & Multi-Signature Protection"
+        className={`inline-flex items-center justify-center rounded-sm border border-emerald-900/60 bg-emerald-950/20 text-emerald-400 ${sizeClasses}`}
+      >
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse" />
+        <span className="text-[9px] uppercase tracking-wider font-medium">Escrow Protected</span>
       </div>
     </div>
   );

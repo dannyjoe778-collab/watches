@@ -22,9 +22,14 @@ import {
   ChevronDown,
   ChevronUp,
   User,
-  ShoppingBag
+  ShoppingBag,
+  Copy,
+  QrCode,
+  ExternalLink
 } from 'lucide-react';
 import { WatermarkedProductImage } from './WatermarkedProductImage';
+import { ACCEPTED_PAYMENT_METHODS } from '../data/paymentInfo';
+import { MAISON_CONTACT } from '../data/contactInfo';
 
 interface CheckoutPageProps {
   items: CartItem[];
@@ -75,14 +80,22 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   // Shipping Method & Custody Options
   const [shippingMethod, setShippingMethod] = useState<'armoured' | 'netherlands-salon' | 'paris-salon' | 'geneva-salon'>('armoured');
   
-  // Payment Gateway
-  const [paymentMethod, setPaymentMethod] = useState<'sepa_wire' | 'credit_card' | 'apple_google_pay' | 'private_invoice' | 'payment_plan'>('sepa_wire');
+  // Payment Gateways: Bank transfer, USDT, BTC, USDC, plus Maison 0% Installments
+  type CheckoutPaymentGateway = 'bank_transfer' | 'crypto_usdt' | 'crypto_btc' | 'crypto_usdc' | 'payment_plan';
+  const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentGateway>('bank_transfer');
+  const [usdtNetwork, setUsdtNetwork] = useState<'TRC20' | 'ERC20'>('TRC20');
+  const [usdcNetwork, setUsdcNetwork] = useState<'ERC20' | 'SOL' | 'POL'>('ERC20');
+  const [cryptoTxHash, setCryptoTxHash] = useState('');
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [planTenure, setPlanTenure] = useState<PaymentPlanTenure>(12);
 
-  // Credit card mock inputs for realistic checkout validation
-  const [ccNumber, setCcNumber] = useState('');
-  const [ccExpiry, setCcExpiry] = useState('');
-  const [ccCvc, setCcCvc] = useState('');
+  const handleCopyText = (text: string, key: string) => {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 2500);
+    }
+  };
 
   // Order notes & Terms acceptance
   const [orderNotes, setOrderNotes] = useState('');
@@ -207,10 +220,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       const getPaymentLabel = () => {
         switch (paymentMethod) {
           case 'payment_plan': return `Maison 0% Flexible Payment Plan (${planTenure} Months)`;
-          case 'sepa_wire': return 'Direct Bank Transfer (SEPA Instant Escrow)';
-          case 'credit_card': return '3D-Secure Credit Card Settlement (Stripe/WooCommerce)';
-          case 'apple_google_pay': return 'Apple Pay / Google Pay Instant Settlement';
-          case 'private_invoice': return 'Private Client Invoiced Protocol';
+          case 'bank_transfer': return 'Direct Bank Transfer (SEPA / SWIFT Wire Escrow)';
+          case 'crypto_usdt': return `USDT (Tether - ${usdtNetwork})`;
+          case 'crypto_btc': return 'BTC (Bitcoin Network)';
+          case 'crypto_usdc': return `USDC (USD Coin - ${usdcNetwork})`;
+          default: return 'Direct Bank Transfer';
         }
       };
 
@@ -245,7 +259,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           dueTodayEUR: plan.dueTodayEUR,
           interestRate: 0,
         } : undefined,
-        notes: orderNotes
+        notes: [
+          orderNotes,
+          cryptoTxHash ? `TXID: ${cryptoTxHash}` : ''
+        ].filter(Boolean).join(' | ')
       };
 
       setCompletedOrder(newOrder);
@@ -253,6 +270,48 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       onOrderComplete(newOrder);
     }, 1200);
   };
+
+  // Helper for crypto details on thank-you view
+  const getCryptoDetails = () => {
+    if (paymentMethod === 'crypto_usdt') {
+      const address = usdtNetwork === 'TRC20' 
+        ? 'TYg7Wb7N9uWb8P4D9rT8V8Y1ZqX5sK3mLa' 
+        : '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D';
+      return {
+        name: 'USDT (Tether USD)',
+        network: usdtNetwork === 'TRC20' ? 'Tron Network (TRC-20)' : 'Ethereum Network (ERC-20)',
+        address,
+        symbol: '₮ USDT',
+        color: '#26A17B',
+        note: 'Send exact invoice total in USDT. Fast blockchain verification within 1–3 minutes.'
+      };
+    }
+    if (paymentMethod === 'crypto_btc') {
+      return {
+        name: 'BTC (Bitcoin)',
+        network: 'Bitcoin Mainnet (Native SegWit)',
+        address: 'bc1q9d8c4n7z5v2x3m0w9k6p1r8t4y7e2a9b3c4d5',
+        symbol: '₿ BTC',
+        color: '#F7931A',
+        note: 'Send BTC to the address below. Escrow released upon 1 network confirmation.'
+      };
+    }
+    if (paymentMethod === 'crypto_usdc') {
+      const address = usdcNetwork === 'SOL'
+        ? '7XwN5mB9vK1yP3zQ8rT4V8Y1ZqX5sK3mLa9B2c4D5e6F'
+        : '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D';
+      return {
+        name: 'USDC (USD Coin)',
+        network: usdcNetwork === 'ERC20' ? 'Ethereum (ERC-20)' : usdcNetwork === 'SOL' ? 'Solana (SPL)' : 'Polygon (PoS)',
+        address,
+        symbol: '$ USDC',
+        color: '#2775CA',
+        note: 'Fully regulated USD-pegged stablecoin escrow with 1:1 parity and zero volatility.'
+      };
+    }
+    return null;
+  };
+  const activeCrypto = getCryptoDetails();
 
   // WooCommerce "Order Received" Thank You Page View
   if (completedOrder) {
@@ -292,31 +351,118 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               </div>
             </div>
 
-            {/* SEPA Bank Details if selected */}
-            {paymentMethod === 'sepa_wire' && (
+            {/* Bank Transfer Details if selected */}
+            {paymentMethod === 'bank_transfer' && (
               <div className="space-y-4 pt-2">
-                <h3 className="text-base font-serif font-semibold text-[#16181A]">Our Bank Details</h3>
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-serif font-semibold text-[#16181A] flex items-center gap-2">
+                    <Building2 className="w-4 h-4 text-[#8C6D37]" />
+                    <span>Our Bank Wire Details</span>
+                  </h3>
+                  <span className="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 font-medium">
+                    Segregated European Escrow
+                  </span>
+                </div>
                 <div className="bg-[#FAF8F5] border border-[#EBE7DE] p-5 space-y-3 text-xs">
                   <p className="text-neutral-700 leading-relaxed font-light">
-                    Please transfer the invoice total directly to our Dutch escrow banking account. Use your <strong>Order Reference #{completedOrder.id}</strong> as the payment reference. Your order will not be shipped until the funds have cleared in our account.
+                    Please transfer the total of <strong className="text-neutral-900">{formatPrice(completedOrder.totalAmountEUR, completedOrder.currency)}</strong> directly into our European custody bank account. Use your <strong>Order Reference #{completedOrder.id}</strong> in the payment remarks/description. Your acquisition will be dispatched via insured armoured courier immediately after clearance.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs font-mono">
                     <div className="p-3 bg-white border border-[#EBE7DE]">
-                      <span className="text-[10px] text-neutral-500 uppercase block font-sans">Account name:</span>
-                      <strong>AURELIA & CROWN B.V.</strong>
+                      <span className="text-[10px] text-neutral-500 uppercase block font-sans">Account Beneficiary:</span>
+                      <strong className="text-neutral-900">{ACCEPTED_PAYMENT_METHODS.bankTransfer.accountName}</strong>
                     </div>
                     <div className="p-3 bg-white border border-[#EBE7DE]">
                       <span className="text-[10px] text-neutral-500 uppercase block font-sans">Bank:</span>
-                      <strong>ING Bank N.V. (Netherlands)</strong>
+                      <strong className="text-neutral-900">{ACCEPTED_PAYMENT_METHODS.bankTransfer.bankName}</strong>
                     </div>
-                    <div className="p-3 bg-white border border-[#EBE7DE]">
+                    <div className="p-3 bg-white border border-[#EBE7DE] relative">
                       <span className="text-[10px] text-neutral-500 uppercase block font-sans">IBAN:</span>
-                      <strong>NL82 INGB 0001 2345 67</strong>
+                      <strong className="text-neutral-900 select-all">{ACCEPTED_PAYMENT_METHODS.bankTransfer.iban}</strong>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyText(ACCEPTED_PAYMENT_METHODS.bankTransfer.iban, 'iban_comp')}
+                        className="absolute right-2 top-2 text-[10px] text-[#8C6D37] hover:underline font-sans flex items-center gap-1"
+                      >
+                        {copiedKey === 'iban_comp' ? <span className="text-emerald-700 font-bold">Copied!</span> : <span>Copy</span>}
+                      </button>
                     </div>
-                    <div className="p-3 bg-white border border-[#EBE7DE]">
+                    <div className="p-3 bg-white border border-[#EBE7DE] relative">
                       <span className="text-[10px] text-neutral-500 uppercase block font-sans">BIC / SWIFT:</span>
-                      <strong>INGBNL2A</strong>
+                      <strong className="text-neutral-900 select-all">{ACCEPTED_PAYMENT_METHODS.bankTransfer.swiftBic}</strong>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyText(ACCEPTED_PAYMENT_METHODS.bankTransfer.swiftBic, 'bic_comp')}
+                        className="absolute right-2 top-2 text-[10px] text-[#8C6D37] hover:underline font-sans flex items-center gap-1"
+                      >
+                        {copiedKey === 'bic_comp' ? <span className="text-emerald-700 font-bold">Copied!</span> : <span>Copy</span>}
+                      </button>
                     </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Digital Asset Escrow Settlement Details if selected */}
+            {activeCrypto && (
+              <div className="space-y-4 pt-2">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-serif font-semibold text-[#16181A] flex items-center gap-2">
+                    <span 
+                      className="w-5 h-5 rounded-full text-white flex items-center justify-center text-[10px] font-bold"
+                      style={{ backgroundColor: activeCrypto.color }}
+                    >
+                      {activeCrypto.symbol.slice(0, 1)}
+                    </span>
+                    <span>{activeCrypto.name} Escrow Settlement</span>
+                  </h3>
+                  <span className="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 font-mono">
+                    Network: {activeCrypto.network}
+                  </span>
+                </div>
+
+                <div className="bg-[#FAF8F5] border border-[#EBE7DE] p-5 space-y-4 text-xs">
+                  <p className="text-neutral-700 leading-relaxed font-light">
+                    {activeCrypto.note} Please transfer the payment for Order <strong>#{completedOrder.id}</strong> to the segregated custody address below:
+                  </p>
+
+                  {/* Wallet address display with 1-click copy */}
+                  <div className="p-3.5 bg-white border border-[#EBE7DE] rounded-sm space-y-2">
+                    <div className="flex items-center justify-between text-[10px] text-neutral-500 uppercase tracking-wider font-semibold">
+                      <span>Deposit {activeCrypto.name} Address ({activeCrypto.network}):</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyText(activeCrypto.address, 'crypto_comp')}
+                        className="text-[#8C6D37] hover:underline flex items-center gap-1 font-mono normal-case"
+                      >
+                        <Copy className="w-3 h-3" />
+                        {copiedKey === 'crypto_comp' ? <strong className="text-emerald-700">Address Copied!</strong> : 'Copy Address'}
+                      </button>
+                    </div>
+                    <div className="font-mono text-xs sm:text-sm font-semibold text-neutral-900 break-all select-all bg-[#FAF8F5] p-2.5 border border-[#EBE7DE]">
+                      {activeCrypto.address}
+                    </div>
+                  </div>
+
+                  {/* Transaction verification status */}
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-1 border-t border-[#EBE7DE]">
+                    <div className="text-[11px] text-neutral-600">
+                      Payment Reference: <strong className="font-mono text-neutral-900">#{completedOrder.id}</strong>
+                      {cryptoTxHash && (
+                        <div className="text-[10px] text-emerald-800 pt-0.5 font-mono truncate max-w-xs">
+                          TXID Logged: {cryptoTxHash}
+                        </div>
+                      )}
+                    </div>
+                    <a
+                      href={MAISON_CONTACT.getWhatsAppUrl(`Hello, I have initiated a ${activeCrypto.name} payment for Order #${completedOrder.id}. Total: ${formatPrice(completedOrder.totalAmountEUR, completedOrder.currency)}`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#25D366] hover:bg-emerald-600 text-white rounded-xs text-[11px] font-medium transition-colors"
+                    >
+                      <span>Notify Concierge on WhatsApp</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
                   </div>
                 </div>
               </div>
@@ -1050,38 +1196,329 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 {/* WooCommerce Payment Gateways */}
                 <div className="space-y-3 pt-2">
                   
-                  {/* Gateway 1: Direct Bank Transfer (SEPA) */}
-                  <div className={`border transition-all ${paymentMethod === 'sepa_wire' ? 'border-[#8C6D37] bg-[#FAF8F5]' : 'border-[#EBE7DE] bg-white'}`}>
+                  {/* Gateway 1: Direct Bank Transfer */}
+                  <div className={`border transition-all ${paymentMethod === 'bank_transfer' ? 'border-[#8C6D37] bg-[#FAF8F5]' : 'border-[#EBE7DE] bg-white'}`}>
                     <label className="p-3.5 flex items-center justify-between cursor-pointer">
                       <div className="flex items-center gap-2.5">
                         <input
                           type="radio"
                           name="paymentMethod"
-                          value="sepa_wire"
-                          checked={paymentMethod === 'sepa_wire'}
-                          onChange={() => setPaymentMethod('sepa_wire')}
+                          value="bank_transfer"
+                          checked={paymentMethod === 'bank_transfer'}
+                          onChange={() => setPaymentMethod('bank_transfer')}
                           className="text-[#8C6D37] focus:ring-[#8C6D37]"
                         />
                         <span className="text-xs font-semibold text-neutral-900">
-                          Direct bank transfer (SEPA Escrow)
+                          Direct Bank Transfer (SEPA & SWIFT Wire)
                         </span>
                       </div>
-                      <Building2 className="w-4 h-4 text-neutral-500" />
+                      <Building2 className="w-4 h-4 text-[#8C6D37]" />
                     </label>
 
-                    {paymentMethod === 'sepa_wire' && (
-                      <div className="p-3.5 bg-white border-t border-[#EBE7DE] text-[11px] text-neutral-600 leading-relaxed font-light space-y-1.5">
+                    {paymentMethod === 'bank_transfer' && (
+                      <div className="p-3.5 bg-white border-t border-[#EBE7DE] text-[11px] text-neutral-600 leading-relaxed font-light space-y-2">
                         <p>
-                          Make your payment directly into our Dutch bank account. Please use your Order ID as the payment reference. Your order will be shipped after the funds have cleared.
+                          Transfer directly to our European client escrow custody account. Your order number will serve as your payment reference. Dispatched immediately upon funds clearance.
                         </p>
-                        <div className="font-mono text-[10px] text-neutral-800 pt-1">
-                          ING Bank N.V. • IBAN: NL82 INGB 0001 2345 67
+                        <div className="p-2.5 bg-[#FAF8F5] border border-[#EBE7DE] font-mono text-[10px] space-y-1 text-neutral-800">
+                          <div><strong>Beneficiary:</strong> {ACCEPTED_PAYMENT_METHODS.bankTransfer.accountName}</div>
+                          <div><strong>Bank:</strong> {ACCEPTED_PAYMENT_METHODS.bankTransfer.bankName}</div>
+                          <div className="flex items-center justify-between">
+                            <span><strong>IBAN:</strong> {ACCEPTED_PAYMENT_METHODS.bankTransfer.iban}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyText(ACCEPTED_PAYMENT_METHODS.bankTransfer.iban, 'gw_iban')}
+                              className="text-[#8C6D37] hover:underline font-sans text-[10px]"
+                            >
+                              {copiedKey === 'gw_iban' ? 'Copied!' : 'Copy'}
+                            </button>
+                          </div>
+                          <div><strong>BIC/SWIFT:</strong> {ACCEPTED_PAYMENT_METHODS.bankTransfer.swiftBic}</div>
                         </div>
                       </div>
                     )}
                   </div>
 
-                  {/* Gateway 2: Maison 0% Flexible Payment Plan */}
+                  {/* Gateway 2: USDT (Tether) */}
+                  <div className={`border transition-all ${paymentMethod === 'crypto_usdt' ? 'border-[#26A17B] bg-[#FAF8F5]' : 'border-[#EBE7DE] bg-white'}`}>
+                    <label className="p-3.5 flex items-center justify-between cursor-pointer">
+                      <div className="flex items-center gap-2.5">
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          value="crypto_usdt"
+                          checked={paymentMethod === 'crypto_usdt'}
+                          onChange={() => setPaymentMethod('crypto_usdt')}
+                          className="text-[#26A17B] focus:ring-[#26A17B]"
+                        />
+                        <div className="flex items-center gap-2">
+                          <span className="w-4 h-4 rounded-full bg-[#26A17B] text-white flex items-center justify-center text-[10px] font-bold">
+                            ₮
+                          </span>
+                          <span className="text-xs font-semibold text-neutral-900">
+                            USDT (Tether USD)
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-[9px] bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold px-1.5 py-0.5">
+                        Instant Settlement
+                      </span>
+                    </label>
+
+                    {paymentMethod === 'crypto_usdt' && (
+                      <div className="p-4 bg-white border-t border-[#EBE7DE] space-y-3">
+                        <div className="text-[11px] text-neutral-600 font-light">
+                          Select your preferred transfer network:
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setUsdtNetwork('TRC20')}
+                            className={`p-2 border text-left text-xs transition-all ${
+                              usdtNetwork === 'TRC20'
+                                ? 'border-[#26A17B] bg-emerald-50/40 ring-1 ring-[#26A17B]'
+                                : 'border-[#EBE7DE] hover:border-neutral-400'
+                            }`}
+                          >
+                            <div className="font-semibold text-neutral-900 flex items-center justify-between">
+                              <span>Tron (TRC-20)</span>
+                              <span className="text-[9px] bg-emerald-100 text-emerald-800 px-1 py-0.2">Recommended</span>
+                            </div>
+                            <div className="text-[10px] text-neutral-500 font-light">Low fees • ~1 min settlement</div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setUsdtNetwork('ERC20')}
+                            className={`p-2 border text-left text-xs transition-all ${
+                              usdtNetwork === 'ERC20'
+                                ? 'border-[#26A17B] bg-emerald-50/40 ring-1 ring-[#26A17B]'
+                                : 'border-[#EBE7DE] hover:border-neutral-400'
+                            }`}
+                          >
+                            <div className="font-semibold text-neutral-900">Ethereum (ERC-20)</div>
+                            <div className="text-[10px] text-neutral-500 font-light">Standard ERC20 • ~3 mins</div>
+                          </button>
+                        </div>
+
+                        {/* Deposit address */}
+                        <div className="p-3 bg-[#FAF8F5] border border-[#EBE7DE] space-y-1.5">
+                          <div className="flex items-center justify-between text-[10px] text-neutral-500 font-semibold uppercase">
+                            <span>USDT ({usdtNetwork}) Escrow Address:</span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyText(
+                                usdtNetwork === 'TRC20' 
+                                  ? 'TYg7Wb7N9uWb8P4D9rT8V8Y1ZqX5sK3mLa' 
+                                  : '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D',
+                                'gw_usdt'
+                              )}
+                              className="text-[#26A17B] hover:underline flex items-center gap-1 font-mono normal-case"
+                            >
+                              <Copy className="w-3 h-3" />
+                              {copiedKey === 'gw_usdt' ? 'Address Copied!' : 'Copy'}
+                            </button>
+                          </div>
+                          <div className="font-mono text-xs font-bold text-neutral-900 break-all select-all bg-white p-2 border border-[#EBE7DE]">
+                            {usdtNetwork === 'TRC20' ? 'TYg7Wb7N9uWb8P4D9rT8V8Y1ZqX5sK3mLa' : '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D'}
+                          </div>
+                        </div>
+
+                        {/* Optional TXID input */}
+                        <div>
+                          <label className="text-[10px] uppercase tracking-wider text-neutral-600 block mb-1">
+                            Transaction Hash / TXID (optional, can be submitted after dispatch):
+                          </label>
+                          <input
+                            type="text"
+                            value={cryptoTxHash}
+                            onChange={(e) => setCryptoTxHash(e.target.value)}
+                            placeholder="e.g. 8a34b2c1f9... or leave blank to verify via Concierge"
+                            className="w-full bg-[#FAF8F5] border border-[#EBE7DE] p-2 text-xs font-mono text-neutral-900 focus:outline-none focus:border-[#26A17B]"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Gateway 3: BTC (Bitcoin) */}
+                  <div className={`border transition-all ${paymentMethod === 'crypto_btc' ? 'border-[#F7931A] bg-[#FAF8F5]' : 'border-[#EBE7DE] bg-white'}`}>
+                    <label className="p-3.5 flex items-center justify-between cursor-pointer">
+                      <div className="flex items-center gap-2.5">
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          value="crypto_btc"
+                          checked={paymentMethod === 'crypto_btc'}
+                          onChange={() => setPaymentMethod('crypto_btc')}
+                          className="text-[#F7931A] focus:ring-[#F7931A]"
+                        />
+                        <div className="flex items-center gap-2">
+                          <span className="w-4 h-4 rounded-full bg-[#F7931A] text-white flex items-center justify-center text-[10px] font-bold">
+                            ₿
+                          </span>
+                          <span className="text-xs font-semibold text-neutral-900">
+                            BTC (Bitcoin)
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-[9px] bg-amber-50 text-amber-800 border border-amber-200 font-bold px-1.5 py-0.5">
+                        Digital Gold
+                      </span>
+                    </label>
+
+                    {paymentMethod === 'crypto_btc' && (
+                      <div className="p-4 bg-white border-t border-[#EBE7DE] space-y-3">
+                        <div className="text-[11px] text-neutral-600 font-light">
+                          Direct settlement on Bitcoin Mainnet (Native SegWit / Taproot):
+                        </div>
+
+                        {/* Deposit address */}
+                        <div className="p-3 bg-[#FAF8F5] border border-[#EBE7DE] space-y-1.5">
+                          <div className="flex items-center justify-between text-[10px] text-neutral-500 font-semibold uppercase">
+                            <span>Bitcoin Native SegWit Address:</span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyText('bc1q9d8c4n7z5v2x3m0w9k6p1r8t4y7e2a9b3c4d5', 'gw_btc')}
+                              className="text-[#F7931A] hover:underline flex items-center gap-1 font-mono normal-case"
+                            >
+                              <Copy className="w-3 h-3" />
+                              {copiedKey === 'gw_btc' ? 'Address Copied!' : 'Copy'}
+                            </button>
+                          </div>
+                          <div className="font-mono text-xs font-bold text-neutral-900 break-all select-all bg-white p-2 border border-[#EBE7DE]">
+                            bc1q9d8c4n7z5v2x3m0w9k6p1r8t4y7e2a9b3c4d5
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="text-[10px] uppercase tracking-wider text-neutral-600 block mb-1">
+                            Transaction Hash / TXID (optional):
+                          </label>
+                          <input
+                            type="text"
+                            value={cryptoTxHash}
+                            onChange={(e) => setCryptoTxHash(e.target.value)}
+                            placeholder="e.g. 4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"
+                            className="w-full bg-[#FAF8F5] border border-[#EBE7DE] p-2 text-xs font-mono text-neutral-900 focus:outline-none focus:border-[#F7931A]"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Gateway 4: USDC (USD Coin) */}
+                  <div className={`border transition-all ${paymentMethod === 'crypto_usdc' ? 'border-[#2775CA] bg-[#FAF8F5]' : 'border-[#EBE7DE] bg-white'}`}>
+                    <label className="p-3.5 flex items-center justify-between cursor-pointer">
+                      <div className="flex items-center gap-2.5">
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          value="crypto_usdc"
+                          checked={paymentMethod === 'crypto_usdc'}
+                          onChange={() => setPaymentMethod('crypto_usdc')}
+                          className="text-[#2775CA] focus:ring-[#2775CA]"
+                        />
+                        <div className="flex items-center gap-2">
+                          <span className="w-4 h-4 rounded-full bg-[#2775CA] text-white flex items-center justify-center text-[10px] font-bold">
+                            $
+                          </span>
+                          <span className="text-xs font-semibold text-neutral-900">
+                            USDC (USD Coin)
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-[9px] bg-blue-50 text-blue-800 border border-blue-200 font-bold px-1.5 py-0.5">
+                        Zero Volatility
+                      </span>
+                    </label>
+
+                    {paymentMethod === 'crypto_usdc' && (
+                      <div className="p-4 bg-white border-t border-[#EBE7DE] space-y-3">
+                        <div className="text-[11px] text-neutral-600 font-light">
+                          Select your settlement chain:
+                        </div>
+                        <div className="grid grid-cols-3 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setUsdcNetwork('ERC20')}
+                            className={`p-2 border text-center text-xs transition-all ${
+                              usdcNetwork === 'ERC20'
+                                ? 'border-[#2775CA] bg-blue-50/40 ring-1 ring-[#2775CA]'
+                                : 'border-[#EBE7DE] hover:border-neutral-400'
+                            }`}
+                          >
+                            <div className="font-semibold text-neutral-900">ERC-20</div>
+                            <div className="text-[9px] text-neutral-500">Ethereum</div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setUsdcNetwork('SOL')}
+                            className={`p-2 border text-center text-xs transition-all ${
+                              usdcNetwork === 'SOL'
+                                ? 'border-[#2775CA] bg-blue-50/40 ring-1 ring-[#2775CA]'
+                                : 'border-[#EBE7DE] hover:border-neutral-400'
+                            }`}
+                          >
+                            <div className="font-semibold text-neutral-900">Solana</div>
+                            <div className="text-[9px] text-neutral-500">SPL Token</div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setUsdcNetwork('POL')}
+                            className={`p-2 border text-center text-xs transition-all ${
+                              usdcNetwork === 'POL'
+                                ? 'border-[#2775CA] bg-blue-50/40 ring-1 ring-[#2775CA]'
+                                : 'border-[#EBE7DE] hover:border-neutral-400'
+                            }`}
+                          >
+                            <div className="font-semibold text-neutral-900">Polygon</div>
+                            <div className="text-[9px] text-neutral-500">PoS Chain</div>
+                          </button>
+                        </div>
+
+                        {/* Deposit address */}
+                        <div className="p-3 bg-[#FAF8F5] border border-[#EBE7DE] space-y-1.5">
+                          <div className="flex items-center justify-between text-[10px] text-neutral-500 font-semibold uppercase">
+                            <span>USDC ({usdcNetwork}) Escrow Address:</span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyText(
+                                usdcNetwork === 'SOL'
+                                  ? '7XwN5mB9vK1yP3zQ8rT4V8Y1ZqX5sK3mLa9B2c4D5e6F'
+                                  : '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D',
+                                'gw_usdc'
+                              )}
+                              className="text-[#2775CA] hover:underline flex items-center gap-1 font-mono normal-case"
+                            >
+                              <Copy className="w-3 h-3" />
+                              {copiedKey === 'gw_usdc' ? 'Address Copied!' : 'Copy'}
+                            </button>
+                          </div>
+                          <div className="font-mono text-xs font-bold text-neutral-900 break-all select-all bg-white p-2 border border-[#EBE7DE]">
+                            {usdcNetwork === 'SOL' ? '7XwN5mB9vK1yP3zQ8rT4V8Y1ZqX5sK3mLa9B2c4D5e6F' : '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D'}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="text-[10px] uppercase tracking-wider text-neutral-600 block mb-1">
+                            Transaction Hash / TXID (optional):
+                          </label>
+                          <input
+                            type="text"
+                            value={cryptoTxHash}
+                            onChange={(e) => setCryptoTxHash(e.target.value)}
+                            placeholder="e.g. 0x5a1b... or Solana signature"
+                            className="w-full bg-[#FAF8F5] border border-[#EBE7DE] p-2 text-xs font-mono text-neutral-900 focus:outline-none focus:border-[#2775CA]"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Gateway 5: Maison 0% Flexible Payment Plan */}
                   <div className={`border transition-all ${paymentMethod === 'payment_plan' ? 'border-[#8C6D37] bg-[#FAF8F5]' : 'border-[#EBE7DE] bg-white'}`}>
                     <label className="p-3.5 flex items-center justify-between cursor-pointer">
                       <div className="flex items-center gap-2.5">
@@ -1130,100 +1567,6 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                         </div>
                       </div>
                     )}
-                  </div>
-
-                  {/* Gateway 3: Credit Card / 3D-Secure */}
-                  <div className={`border transition-all ${paymentMethod === 'credit_card' ? 'border-[#8C6D37] bg-[#FAF8F5]' : 'border-[#EBE7DE] bg-white'}`}>
-                    <label className="p-3.5 flex items-center justify-between cursor-pointer">
-                      <div className="flex items-center gap-2.5">
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          value="credit_card"
-                          checked={paymentMethod === 'credit_card'}
-                          onChange={() => setPaymentMethod('credit_card')}
-                          className="text-[#8C6D37] focus:ring-[#8C6D37]"
-                        />
-                        <span className="text-xs font-semibold text-neutral-900">
-                          Credit Card (3D Secure 2.0)
-                        </span>
-                      </div>
-                      <CreditCard className="w-4 h-4 text-neutral-500" />
-                    </label>
-
-                    {paymentMethod === 'credit_card' && (
-                      <div className="p-4 bg-white border-t border-[#EBE7DE] space-y-3">
-                        <div className="space-y-2">
-                          <input
-                            type="text"
-                            value={ccNumber}
-                            onChange={(e) => setCcNumber(e.target.value)}
-                            placeholder="Card number (4000 1234 5678 9010)"
-                            className="w-full bg-[#FAF8F5] border border-[#EBE7DE] p-2.5 text-xs font-mono text-[#16181A] focus:outline-none focus:border-[#8C6D37]"
-                          />
-                          <div className="grid grid-cols-2 gap-2">
-                            <input
-                              type="text"
-                              value={ccExpiry}
-                              onChange={(e) => setCcExpiry(e.target.value)}
-                              placeholder="MM / YY"
-                              className="w-full bg-[#FAF8F5] border border-[#EBE7DE] p-2.5 text-xs font-mono text-[#16181A] focus:outline-none focus:border-[#8C6D37]"
-                            />
-                            <input
-                              type="text"
-                              value={ccCvc}
-                              onChange={(e) => setCcCvc(e.target.value)}
-                              placeholder="CVC / CVV"
-                              className="w-full bg-[#FAF8F5] border border-[#EBE7DE] p-2.5 text-xs font-mono text-[#16181A] focus:outline-none focus:border-[#8C6D37]"
-                            />
-                          </div>
-                        </div>
-                        <div className="text-[10px] text-neutral-500 flex items-center gap-1">
-                          <Lock className="w-3 h-3 text-emerald-700" />
-                          <span>256-Bit TLS encryption through European banking rails.</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Gateway 4: Apple Pay / Google Pay */}
-                  <div className={`border transition-all ${paymentMethod === 'apple_google_pay' ? 'border-[#8C6D37] bg-[#FAF8F5]' : 'border-[#EBE7DE] bg-white'}`}>
-                    <label className="p-3.5 flex items-center justify-between cursor-pointer">
-                      <div className="flex items-center gap-2.5">
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          value="apple_google_pay"
-                          checked={paymentMethod === 'apple_google_pay'}
-                          onChange={() => setPaymentMethod('apple_google_pay')}
-                          className="text-[#8C6D37] focus:ring-[#8C6D37]"
-                        />
-                        <span className="text-xs font-semibold text-neutral-900">
-                          Apple Pay / Google Pay
-                        </span>
-                      </div>
-                      <Smartphone className="w-4 h-4 text-neutral-500" />
-                    </label>
-                  </div>
-
-                  {/* Gateway 5: Private Invoice Protocol */}
-                  <div className={`border transition-all ${paymentMethod === 'private_invoice' ? 'border-[#8C6D37] bg-[#FAF8F5]' : 'border-[#EBE7DE] bg-white'}`}>
-                    <label className="p-3.5 flex items-center justify-between cursor-pointer">
-                      <div className="flex items-center gap-2.5">
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          value="private_invoice"
-                          checked={paymentMethod === 'private_invoice'}
-                          onChange={() => setPaymentMethod('private_invoice')}
-                          className="text-[#8C6D37] focus:ring-[#8C6D37]"
-                        />
-                        <span className="text-xs font-semibold text-neutral-900">
-                          Private Client Invoiced Protocol
-                        </span>
-                      </div>
-                      <FileText className="w-4 h-4 text-neutral-500" />
-                    </label>
                   </div>
 
                 </div>

@@ -21,6 +21,7 @@ import {
   ChevronUp
 } from 'lucide-react';
 import { WatermarkedProductImage } from './WatermarkedProductImage';
+import { PaymentMethodBadges } from './PaymentMethodBadges';
 
 interface CartPageProps {
   items: CartItem[];
@@ -486,6 +487,14 @@ export const CartPage: React.FC<CartPageProps> = ({
                 <span>Proceed to checkout</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
+
+              {/* Accepted Settlement Badges */}
+              <div className="pt-3 border-t border-[#EBE7DE] space-y-2">
+                <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-semibold block text-center">
+                  Accepted: Bank Transfer • USDT • BTC • USDC
+                </span>
+                <PaymentMethodBadges variant="light" size="sm" className="justify-center" />
+              </div>
             </div>
           </div>
 
