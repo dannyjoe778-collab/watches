@@ -18,6 +18,8 @@ import { ALL_CURRENCIES, CURRENCY_METADATA, useExchangeRates } from '../utils/cu
 import siteIcon from '../assets/images/site_icon.jpg';
 import { MAISON_CONTACT } from '../data/contactInfo';
 import { WhatsAppIcon } from './WhatsAppWidget';
+import { Link } from './Link';
+import { getTabUrl } from '../utils/router';
 
 interface HeaderProps {
   activeTab: ActiveTab;
@@ -122,41 +124,41 @@ export const Header: React.FC<HeaderProps> = ({
               <span>WhatsApp: {MAISON_CONTACT.phoneDisplay}</span>
             </a>
             <span className="hidden sm:inline text-neutral-700">|</span>
-            <button 
-              onClick={() => { setActiveTab('private-clients'); }}
+            <Link 
+              href="/private-clients"
               className="text-[#FAF8F5]/80 hover:text-[#C5A880] transition-colors uppercase tracking-wider font-light"
             >
               Private Client Services
-            </button>
+            </Link>
             <span className="text-neutral-700">|</span>
-            <button 
-              onClick={() => { setActiveTab('terms'); }}
+            <Link 
+              href="/terms"
               className="hidden lg:inline text-[#FAF8F5]/80 hover:text-[#C5A880] transition-colors uppercase tracking-wider font-light"
             >
               Terms & Conditions
-            </button>
+            </Link>
             <span className="hidden lg:inline text-neutral-700">|</span>
-            <button 
-              onClick={() => { setActiveTab('privacy'); }}
+            <Link 
+              href="/privacy"
               className="hidden lg:inline text-[#FAF8F5]/80 hover:text-[#C5A880] transition-colors uppercase tracking-wider font-light"
             >
               Privacy Policy
-            </button>
-            <span className="hidden lg:inline text-neutral-700">|</span>
-            <button 
-              onClick={() => { setActiveTab('order-tracking'); }}
+            </Link>
+            <span className="text-neutral-700">|</span>
+            <Link 
+              href="/order-tracking"
               className="text-[#FAF8F5]/80 hover:text-[#C5A880] transition-colors uppercase tracking-wider font-light flex items-center gap-1"
             >
               <Clock className="w-3 h-3" /> Track Order
-            </button>
+            </Link>
             <span className="text-neutral-700">|</span>
-            <button 
-              onClick={onOpenAdmin}
+            <Link 
+              href="/admin"
               className="text-[#C5A880]/90 hover:text-[#FAF8F5] transition-colors uppercase tracking-wider font-medium flex items-center gap-1 text-[11px]"
               title="Store Owner Admin Panel"
             >
               <SlidersHorizontal className="w-3 h-3" /> Admin
-            </button>
+            </Link>
             <span className="text-neutral-700">|</span>
             <button 
               onClick={onOpenCurrencyConverter}
@@ -206,7 +208,8 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             {/* Center: Brand Logo Emblem & Typography */}
-            <div 
+            <Link 
+              href="/"
               id="brand-header-logo"
               className="flex items-center justify-center gap-2 sm:gap-3.5 cursor-pointer group py-1 select-none flex-shrink-0"
               onClick={() => setActiveTab('home')}
@@ -230,7 +233,7 @@ export const Header: React.FC<HeaderProps> = ({
                   HAUTE HORLOGERIE
                 </span>
               </div>
-            </div>
+            </Link>
 
             {/* Right: Currency Selector, Wishlist, Shopping Bag */}
             <div className="flex items-center justify-end gap-1.5 sm:gap-4 flex-1 lg:flex-none lg:w-1/4">
@@ -361,7 +364,8 @@ export const Header: React.FC<HeaderProps> = ({
                     onMouseEnter={() => setCollectionsDropdownOpen(true)}
                     onMouseLeave={() => setCollectionsDropdownOpen(false)}
                   >
-                    <button
+                    <Link
+                      href="/collections"
                       onClick={() => setActiveTab('collections')}
                       className={`flex items-center gap-1 py-1 transition-colors ${
                         activeTab === 'collections'
@@ -371,7 +375,7 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       <span>{link.label}</span>
                       <ChevronDown className="w-3 h-3 transition-transform group-hover:rotate-180" />
-                    </button>
+                    </Link>
 
                     {collectionsDropdownOpen && (
                       <div className="absolute top-full -left-6 w-60 bg-[#FAF8F5] border border-[#EBE7DE] shadow-xl py-3 z-30 animate-in fade-in slide-in-from-top-1 duration-150">
@@ -379,17 +383,18 @@ export const Header: React.FC<HeaderProps> = ({
                           Featured Maisons
                         </div>
                         {brandCollections.map((col) => (
-                          <button
+                          <Link
                             key={col.id}
+                            href={`/collections/${col.id}`}
                             onClick={() => {
                               if (onSelectCollection) onSelectCollection(col.id);
-                              setActiveTab('collections');
+                              setActiveTab('collections', { collectionId: col.id });
                               setCollectionsDropdownOpen(false);
                             }}
                             className="w-full text-left px-4 py-2 text-xs text-neutral-700 hover:text-[#16181A] hover:bg-[#EBE7DE]/60 transition-colors flex items-center justify-between"
                           >
                             <span>{col.name}</span>
-                          </button>
+                          </Link>
                         ))}
                       </div>
                     )}
@@ -398,9 +403,10 @@ export const Header: React.FC<HeaderProps> = ({
               }
 
               return (
-                <button
+                <Link
                   key={link.id}
                   id={`nav-${link.id}`}
+                  href={getTabUrl(link.id)}
                   onClick={() => setActiveTab(link.id)}
                   className={`py-1 transition-colors relative whitespace-nowrap ${
                     activeTab === link.id
@@ -419,7 +425,7 @@ export const Header: React.FC<HeaderProps> = ({
                       NEW
                     </span>
                   )}
-                </button>
+                </Link>
               );
             })}
 
@@ -446,8 +452,9 @@ export const Header: React.FC<HeaderProps> = ({
                     Client Protections
                   </div>
                   {legalLinks.map((item) => (
-                    <button
+                    <Link
                       key={item.id}
+                      href={getTabUrl(item.id)}
                       onClick={() => {
                         setActiveTab(item.id);
                         setLegalDropdownOpen(false);
@@ -456,7 +463,7 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       <span className="font-medium text-[#16181A]">{item.label}</span>
                       <span className="text-[10px] text-neutral-500 font-light">{item.desc}</span>
-                    </button>
+                    </Link>
                   ))}
                 </div>
               )}
@@ -502,8 +509,9 @@ export const Header: React.FC<HeaderProps> = ({
                   Main Navigation
                 </div>
                 {navLinks.map((link) => (
-                  <button
+                  <Link
                     key={link.id}
+                    href={getTabUrl(link.id)}
                     onClick={() => {
                       setActiveTab(link.id);
                       setMobileMenuOpen(false);
@@ -515,14 +523,15 @@ export const Header: React.FC<HeaderProps> = ({
                     }`}
                   >
                     {link.label}
-                  </button>
+                  </Link>
                 ))}
                 
                 <div className="pt-4 border-t border-[#EBE7DE] space-y-3">
                   <div className="text-[10px] tracking-widest text-[#8C6D37] uppercase font-semibold">
                     Legal & Policies
                   </div>
-                  <button
+                  <Link
+                    href="/terms"
                     onClick={() => {
                       setActiveTab('terms');
                       setMobileMenuOpen(false);
@@ -532,8 +541,9 @@ export const Header: React.FC<HeaderProps> = ({
                     }`}
                   >
                     Terms & Conditions
-                  </button>
-                  <button
+                  </Link>
+                  <Link
+                    href="/privacy"
                     onClick={() => {
                       setActiveTab('privacy');
                       setMobileMenuOpen(false);
@@ -543,8 +553,9 @@ export const Header: React.FC<HeaderProps> = ({
                     }`}
                   >
                     Privacy Policy (GDPR)
-                  </button>
-                  <button
+                  </Link>
+                  <Link
+                    href="/shipping"
                     onClick={() => {
                       setActiveTab('shipping');
                       setMobileMenuOpen(false);
@@ -552,8 +563,9 @@ export const Header: React.FC<HeaderProps> = ({
                     className="block w-full text-left py-1 text-xs tracking-wider uppercase text-neutral-600 hover:text-[#8C6D37]"
                   >
                     European Shipping & Vault Security
-                  </button>
-                  <button
+                  </Link>
+                  <Link
+                    href="/order-tracking"
                     onClick={() => {
                       setActiveTab('order-tracking');
                       setMobileMenuOpen(false);
@@ -561,7 +573,7 @@ export const Header: React.FC<HeaderProps> = ({
                     className="block w-full text-left py-1 text-xs tracking-wider uppercase text-neutral-600 hover:text-[#8C6D37]"
                   >
                     Track Insured Order
-                  </button>
+                  </Link>
                 </div>
 
                 {/* Mobile Direct Concierge Touchpoints */}

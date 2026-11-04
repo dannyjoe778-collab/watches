@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ActiveTab, CurrencyCode, Product } from '../types';
 import { ArrowRight, ChevronLeft, ChevronRight, Shield, Compass, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Link } from './Link';
 import heroLuxuryShowcase from '../assets/images/hero_luxury_showcase_1789680783050.jpg';
 import heroWatches from '../assets/images/hero_watches_1788822011415.jpg';
 import heroComplication from '../assets/images/hero_complication_1788822025450.jpg';
@@ -185,35 +186,38 @@ export const Hero: React.FC<HeroProps> = ({ setActiveTab }) => {
           <div className="space-y-6 pt-1">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               {/* Shop All Primary CTA */}
-              <button
+              <Link
                 id="hero-shop-all-btn"
+                href="/shop"
                 onClick={() => setActiveTab('shop')}
                 className="bg-[#C5A880] hover:bg-[#FAF8F5] text-[#111315] px-7 sm:px-8 py-4 text-xs font-bold uppercase tracking-[0.22em] transition-all duration-300 flex items-center justify-center gap-2 shadow-2xl group"
               >
                 <Sparkles className="w-3.5 h-3.5 text-[#111315]" />
                 <span>SHOP ALL PIECES (130+)</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-all duration-300" />
-              </button>
+              </Link>
 
               {/* Watches CTA */}
-              <button
+              <Link
                 id="hero-explore-watches-btn"
+                href="/watches"
                 onClick={() => setActiveTab('watches')}
                 className="bg-[#16181A]/95 hover:bg-[#FAF8F5] text-[#FAF8F5] hover:text-[#111315] border border-[#C5A880]/60 hover:border-[#FAF8F5] px-6 sm:px-7 py-4 text-xs font-semibold uppercase tracking-[0.20em] transition-all duration-300 flex items-center justify-center gap-2.5 shadow-xl group backdrop-blur-xs"
               >
                 <span>WATCHES (88)</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#C5A880] group-hover:text-[#111315] group-hover:translate-x-1 transition-all duration-300" />
-              </button>
+              </Link>
 
               {/* Jewellery CTA */}
-              <button
+              <Link
                 id="hero-discover-jewellery-btn"
+                href="/jewellery"
                 onClick={() => setActiveTab('jewellery')}
                 className="bg-transparent hover:bg-[#FAF8F5]/10 text-[#FAF8F5] border border-[#EBE7DE]/40 hover:border-[#FAF8F5] px-6 sm:px-7 py-4 text-xs font-semibold uppercase tracking-[0.20em] transition-all duration-300 flex items-center justify-center gap-2.5 group backdrop-blur-xs"
               >
                 <span>JEWELLERY (48)</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#EBE7DE]/60 group-hover:text-[#FAF8F5] group-hover:translate-x-1 transition-all duration-300" />
-              </button>
+              </Link>
             </div>
 
             {/* Slide Selector Indicators & Controls */}

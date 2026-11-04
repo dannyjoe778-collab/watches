@@ -4,6 +4,8 @@ import { formatPrice } from '../utils/currency';
 import { calculatePaymentPlan } from '../utils/paymentPlan';
 import { Heart, ShieldCheck, Award, Eye, MessageSquare, ShoppingBag, Sparkles } from 'lucide-react';
 import { WatermarkedProductImage } from './WatermarkedProductImage';
+import { Link } from './Link';
+import { getProductUrl } from '../utils/router';
 
 interface ProductCardProps {
   product: Product;
@@ -65,6 +67,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   };
 
   const isSoldOrReserved = product.status === 'Sold' || product.status === 'Reserved';
+  const productUrl = getProductUrl(product);
 
   return (
     <div 
@@ -73,7 +76,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Top Media Area with Dual Image Hover Transition & Aurelia & Crown Watermark */}
-      <div className="relative aspect-square w-full bg-[#F5F2EB] overflow-hidden cursor-pointer"
+      <Link 
+        href={productUrl}
+        className="block relative aspect-square w-full bg-[#F5F2EB] overflow-hidden cursor-pointer"
         onClick={() => onSelectProduct(product)}
       >
         <WatermarkedProductImage
@@ -102,6 +107,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              e.preventDefault();
               onToggleWishlist(product.id);
             }}
             className={`p-2 rounded-full pointer-events-auto transition-all ${
@@ -117,16 +123,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Hover Quick Action Overlay */}
         <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#111315]/80 via-[#111315]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2 pointer-events-auto">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectProduct(product);
-            }}
+          <span
             className="flex-1 bg-[#FAF8F5] hover:bg-[#8C6D37] text-[#111315] hover:text-white py-2 px-3 text-[10px] uppercase tracking-widest font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm"
           >
             <Eye className="w-3.5 h-3.5" />
             <span>VIEW DETAILS</span>
-          </button>
+          </span>
 
           {!product.isHighValuePrivateConsultationOnly && !isSoldOrReserved && onQuickAddToBag && (
             <button
@@ -156,7 +158,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             </button>
           )}
         </div>
-      </div>
+      </Link>
 
       {/* Product Content Details */}
       <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 space-y-3">
@@ -174,11 +176,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
 
           {/* Product Name */}
-          <h4 
-            onClick={() => onSelectProduct(product)}
-            className="text-base sm:text-lg font-serif text-[#16181A] font-normal leading-snug group-hover:text-[#8C6D37] transition-colors cursor-pointer line-clamp-2"
-          >
-            {product.name}
+          <h4>
+            <Link 
+              href={productUrl}
+              onClick={() => onSelectProduct(product)}
+              className="text-base sm:text-lg font-serif text-[#16181A] font-normal leading-snug hover:text-[#8C6D37] transition-colors line-clamp-2 block"
+            >
+              {product.name}
+            </Link>
           </h4>
 
           {/* Condition / Specs Snippet */}
@@ -238,13 +243,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Action Row for Mobile and Desktop with high-ergonomic touch targets */}
         <div className="pt-1 flex items-center gap-2">
-          <button
+          <Link
+            href={productUrl}
             onClick={() => onSelectProduct(product)}
             className="flex-1 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[36px] bg-transparent hover:bg-[#FAF8F5] text-[#16181A] border border-[#EBE7DE] hover:border-[#8C6D37] text-[10px] uppercase tracking-[0.18em] font-semibold transition-colors flex items-center justify-center gap-1"
           >
             <span>VIEW DETAILS</span>
             <span>→</span>
-          </button>
+          </Link>
 
           {!product.isHighValuePrivateConsultationOnly && !isSoldOrReserved && onQuickAddToBag && (
             <button

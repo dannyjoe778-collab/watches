@@ -49,33 +49,13 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { Footer } from './components/Footer';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
 import { CurrencyConverterModal } from './components/CurrencyConverterModal';
+import { OrderTrackingPage } from './components/OrderTrackingPage';
+import { NotFoundPage } from './components/NotFoundPage';
 import { fetchLiveExchangeRates } from './utils/currency';
+import { parseRoute, navigateTo, getProductUrl, getTabUrl } from './utils/router';
 import { Check, ShieldCheck, Sparkles } from 'lucide-react';
 
 export default function App() {
-  // Navigation & View States
-  const [activeTab, setActiveTab] = useState<ActiveTab>('home');
-  const [currency, setCurrency] = useState<CurrencyCode>('EUR');
-  const [isCurrencyModalOpen, setIsCurrencyModalOpen] = useState(false);
-  const [currencyModalInitialEUR, setCurrencyModalInitialEUR] = useState<number | undefined>(undefined);
-  const [currencyModalProductName, setCurrencyModalProductName] = useState<string | undefined>(undefined);
-
-  // Initialize and pre-fetch real-time exchange rates via ExchangeRate-API
-  useEffect(() => {
-    fetchLiveExchangeRates();
-  }, []);
-
-  const handleOpenCurrencyConverter = (amountEUR?: number, name?: string) => {
-    setCurrencyModalInitialEUR(amountEUR);
-    setCurrencyModalProductName(name);
-    setIsCurrencyModalOpen(true);
-  };
-
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
-  const [brandFilter, setBrandFilter] = useState<string>('all');
-  const [jewelleryCategoryFilter, setJewelleryCategoryFilter] = useState<string>('all');
-
   const CURRENT_CATALOG_VERSION = 'ac_v10_clear_hero_crest';
 
   // Products state (loads the full authenticated Aurelia & Crown catalog)
@@ -101,6 +81,38 @@ export default function App() {
     }
     return PRODUCTS;
   });
+
+  // Initial route resolution: synchronous so direct links & page refreshes load directly without flash
+  const initialRoute = parseRoute(
+    typeof window !== 'undefined' ? window.location.pathname : '/',
+    typeof window !== 'undefined' ? window.location.search : '',
+    products
+  );
+
+  // Navigation & View States initialized directly from URL
+  const [activeTab, setActiveTab] = useState<ActiveTab>(initialRoute.activeTab);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(initialRoute.selectedProduct);
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(initialRoute.selectedCollectionId);
+  const [brandFilter, setBrandFilter] = useState<string>(initialRoute.brandFilter);
+  const [jewelleryCategoryFilter, setJewelleryCategoryFilter] = useState<string>(initialRoute.jewelleryCategoryFilter);
+  const [activeOrderId, setActiveOrderId] = useState<string | null>(initialRoute.orderId);
+  const [isNotFound, setIsNotFound] = useState<boolean>(initialRoute.isNotFound);
+
+  const [currency, setCurrency] = useState<CurrencyCode>('EUR');
+  const [isCurrencyModalOpen, setIsCurrencyModalOpen] = useState(false);
+  const [currencyModalInitialEUR, setCurrencyModalInitialEUR] = useState<number | undefined>(undefined);
+  const [currencyModalProductName, setCurrencyModalProductName] = useState<string | undefined>(undefined);
+
+  // Initialize and pre-fetch real-time exchange rates via ExchangeRate-API
+  useEffect(() => {
+    fetchLiveExchangeRates();
+  }, []);
+
+  const handleOpenCurrencyConverter = (amountEUR?: number, name?: string) => {
+    setCurrencyModalInitialEUR(amountEUR);
+    setCurrencyModalProductName(name);
+    setIsCurrencyModalOpen(true);
+  };
 
   // Shopping Bag State
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
@@ -252,45 +264,31 @@ export default function App() {
     localStorage.setItem('ac_consultations', JSON.stringify(consultations));
   }, [consultations]);
 
-  // Initial route resolution from window.location
+  // Route listener: synchronizes router state on browser back/forward and navigation events
   useEffect(() => {
     const handleLocationChange = () => {
-      const path = window.location.pathname.replace(/^\/+|\/+$/g, '');
-      if (!path || path === 'home') {
-        setActiveTab('home');
-        setSelectedProduct(null);
-        return;
-      }
-
-      if (path.startsWith('product/')) {
-        const prodId = path.replace('product/', '');
-        const found = products.find(p => p.id === prodId || p.slug === prodId);
-        if (found) {
-          setSelectedProduct(found);
-          return;
-        }
-      }
-
-      const validTabs: ActiveTab[] = [
-        'home', 'shop', 'watches', 'jewellery', 'collections', 
-        'new-arrivals', 'authentication', 'private-clients', 'about', 
-        'shipping', 'contact', 'terms', 'privacy', 'cart', 'checkout', 'admin'
-      ];
-
-      if (validTabs.includes(path as ActiveTab)) {
-        setActiveTab(path as ActiveTab);
-        setSelectedProduct(null);
-      }
+      const route = parseRoute(window.location.pathname, window.location.search, products);
+      setActiveTab(route.activeTab);
+      setSelectedProduct(route.selectedProduct);
+      setSelectedCollectionId(route.selectedCollectionId);
+      setBrandFilter(route.brandFilter);
+      setJewelleryCategoryFilter(route.jewelleryCategoryFilter);
+      setActiveOrderId(route.orderId);
+      setIsNotFound(route.isNotFound);
     };
 
-    handleLocationChange();
     window.addEventListener('popstate', handleLocationChange);
     return () => window.removeEventListener('popstate', handleLocationChange);
   }, [products]);
 
-  // Dynamic Page Title & Meta Description for static pages
+  // Dynamic Page Title & Meta Description & Canonical URL for static pages
   useEffect(() => {
     if (selectedProduct) return; // Handled by ProductDetailView
+
+    if (isNotFound) {
+      document.title = 'Piece or Page Not Found | Aurelia & Crown';
+      return;
+    }
 
     const titles: Record<ActiveTab, { title: string; desc: string }> = {
       'home': {
@@ -374,36 +372,40 @@ export default function App() {
     if (metaDesc) {
       metaDesc.setAttribute('content', currentMeta.desc);
     }
-  }, [activeTab, selectedProduct]);
+
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) {
+      canonical.setAttribute('href', `https://aureliaandcrown.com${window.location.pathname}`);
+    }
+  }, [activeTab, selectedProduct, isNotFound]);
 
   // Scroll to top on view change & Push History State
-  const handleTabChange = (tab: ActiveTab, opt?: { collectionId?: string; brand?: string; category?: string }) => {
+  const handleTabChange = (
+    tab: ActiveTab, 
+    opt?: { collectionId?: string; brand?: string; category?: string; orderId?: string }
+  ) => {
     setSelectedProduct(null);
-    if (opt?.collectionId) setSelectedCollectionId(opt.collectionId);
-    if (opt?.brand) {
+    setIsNotFound(false);
+    if (opt?.collectionId !== undefined) setSelectedCollectionId(opt.collectionId || null);
+    if (opt?.brand !== undefined) {
       setBrandFilter(opt.brand);
     } else if (tab === 'watches' || tab === 'shop') {
       setBrandFilter('all');
     }
-    if (opt?.category) setJewelleryCategoryFilter(opt.category);
+    if (opt?.category !== undefined) setJewelleryCategoryFilter(opt.category);
+    if (opt?.orderId !== undefined) setActiveOrderId(opt.orderId || null);
     setActiveTab(tab);
 
-    const path = tab === 'home' ? '/' : `/${tab}`;
-    if (window.location.pathname !== path) {
-      window.history.pushState({ tab }, '', path);
-    }
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const targetUrl = getTabUrl(tab, opt);
+    navigateTo(targetUrl);
   };
 
   // Select Product for Detail View & Push History State
   const handleSelectProduct = (product: Product) => {
     setSelectedProduct(product);
-    const prodUrl = `/product/${product.slug || product.id}`;
-    if (window.location.pathname !== prodUrl) {
-      window.history.pushState({ productId: product.id }, '', prodUrl);
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setIsNotFound(false);
+    const prodUrl = getProductUrl(product);
+    navigateTo(prodUrl);
   };
 
   // Add to Bag
@@ -569,16 +571,19 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-grow pb-20 lg:pb-0">
-        {selectedProduct ? (
+        {isNotFound ? (
+          /* 404 Luxury Not Found View */
+          <NotFoundPage onReturnHome={() => handleTabChange('home')} />
+        ) : selectedProduct ? (
           /* Product Detail View */
           <ProductDetailView
             product={selectedProduct}
             currency={currency}
             onBack={() => {
-              setSelectedProduct(null);
-              const path = activeTab === 'home' ? '/' : `/${activeTab}`;
-              if (window.location.pathname !== path) {
-                window.history.pushState({ tab: activeTab }, '', path);
+              if (window.history.length > 1) {
+                window.history.back();
+              } else {
+                handleTabChange('shop');
               }
             }}
             onAddToBag={handleAddToBag}
@@ -755,6 +760,15 @@ export default function App() {
             onUpdateOrderStatus={handleUpdateOrderStatus}
             onUpdateConsultationStatus={handleUpdateConsultationStatus}
             onClose={() => handleTabChange('home')}
+          />
+        ) : activeTab === 'order-tracking' ? (
+          /* Order Status & Verification Tracking Page */
+          <OrderTrackingPage
+            orders={orders}
+            currency={currency}
+            setActiveTab={handleTabChange}
+            onSelectProduct={handleSelectProduct}
+            initialOrderId={activeOrderId || undefined}
           />
         ) : null}
       </main>

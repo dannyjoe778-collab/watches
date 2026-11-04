@@ -6,6 +6,7 @@ import { PaymentMethodBadges } from './PaymentMethodBadges';
 import { submitForm } from '../services/formService';
 import { MAISON_CONTACT } from '../data/contactInfo';
 import { WhatsAppIcon } from './WhatsAppWidget';
+import { Link } from './Link';
 
 interface FooterProps {
   setActiveTab: (tab: ActiveTab) => void;
@@ -92,13 +93,13 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onSelectCollection
               Navigation
             </h3>
             <ul className="space-y-1.5 text-neutral-400 text-[11px]">
-              <li><button onClick={() => setActiveTab('home')} className="hover:text-[#FAF8F5] transition-colors">Home</button></li>
-              <li><button onClick={() => setActiveTab('shop')} className="hover:text-[#FAF8F5] transition-colors text-neutral-300 font-medium">Shop All Inventory</button></li>
-              <li><button onClick={() => setActiveTab('watches')} className="hover:text-[#FAF8F5] transition-colors">Watches Catalogue</button></li>
-              <li><button onClick={() => setActiveTab('jewellery')} className="hover:text-[#FAF8F5] transition-colors">Fine Jewellery</button></li>
-              <li><button onClick={() => setActiveTab('new-arrivals')} className="hover:text-[#FAF8F5] transition-colors">New Arrivals</button></li>
-              <li><button onClick={() => setActiveTab('collections')} className="hover:text-[#FAF8F5] transition-colors">Curated Collections</button></li>
-              <li><button onClick={() => setActiveTab('order-tracking')} className="hover:text-[#FAF8F5] transition-colors">Track Order & Consignment</button></li>
+              <li><Link href="/" onClick={() => setActiveTab('home')} className="hover:text-[#FAF8F5] transition-colors">Home</Link></li>
+              <li><Link href="/shop" onClick={() => setActiveTab('shop')} className="hover:text-[#FAF8F5] transition-colors text-neutral-300 font-medium">Shop All Inventory</Link></li>
+              <li><Link href="/watches" onClick={() => setActiveTab('watches')} className="hover:text-[#FAF8F5] transition-colors">Watches Catalogue</Link></li>
+              <li><Link href="/jewellery" onClick={() => setActiveTab('jewellery')} className="hover:text-[#FAF8F5] transition-colors">Fine Jewellery</Link></li>
+              <li><Link href="/new-arrivals" onClick={() => setActiveTab('new-arrivals')} className="hover:text-[#FAF8F5] transition-colors">New Arrivals</Link></li>
+              <li><Link href="/collections" onClick={() => setActiveTab('collections')} className="hover:text-[#FAF8F5] transition-colors">Curated Collections</Link></li>
+              <li><Link href="/order-tracking" onClick={() => setActiveTab('order-tracking')} className="hover:text-[#FAF8F5] transition-colors">Track Order & Consignment</Link></li>
             </ul>
           </div>
 
@@ -108,12 +109,12 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onSelectCollection
               Maisons
             </h3>
             <ul className="space-y-1.5 text-neutral-400 text-[11px]">
-              <li><button onClick={() => { if (onSelectCollection) onSelectCollection('rolex'); setActiveTab('collections'); }} className="hover:text-[#FAF8F5] transition-colors">Rolex</button></li>
-              <li><button onClick={() => { if (onSelectCollection) onSelectCollection('patek-philippe'); setActiveTab('collections'); }} className="hover:text-[#FAF8F5] transition-colors">Patek Philippe</button></li>
-              <li><button onClick={() => { if (onSelectCollection) onSelectCollection('audemars-piguet'); setActiveTab('collections'); }} className="hover:text-[#FAF8F5] transition-colors">Audemars Piguet</button></li>
-              <li><button onClick={() => { if (onSelectCollection) onSelectCollection('cartier'); setActiveTab('collections'); }} className="hover:text-[#FAF8F5] transition-colors">Cartier</button></li>
-              <li><button onClick={() => { if (onSelectCollection) onSelectCollection('van-cleef-arpels'); setActiveTab('collections'); }} className="hover:text-[#FAF8F5] transition-colors">Van Cleef & Arpels</button></li>
-              <li><button onClick={() => { if (onSelectCollection) onSelectCollection('bulgari'); setActiveTab('collections'); }} className="hover:text-[#FAF8F5] transition-colors">Bulgari</button></li>
+              <li><Link href="/collections/rolex" onClick={() => { if (onSelectCollection) onSelectCollection('rolex'); setActiveTab('collections'); }} className="hover:text-[#FAF8F5] transition-colors">Rolex</Link></li>
+              <li><Link href="/collections/patek-philippe" onClick={() => { if (onSelectCollection) onSelectCollection('patek-philippe'); setActiveTab('collections'); }} className="hover:text-[#FAF8F5] transition-colors">Patek Philippe</Link></li>
+              <li><Link href="/collections/audemars-piguet" onClick={() => { if (onSelectCollection) onSelectCollection('audemars-piguet'); setActiveTab('collections'); }} className="hover:text-[#FAF8F5] transition-colors">Audemars Piguet</Link></li>
+              <li><Link href="/collections/cartier" onClick={() => { if (onSelectCollection) onSelectCollection('cartier'); setActiveTab('collections'); }} className="hover:text-[#FAF8F5] transition-colors">Cartier</Link></li>
+              <li><Link href="/collections/van-cleef-arpels" onClick={() => { if (onSelectCollection) onSelectCollection('van-cleef-arpels'); setActiveTab('collections'); }} className="hover:text-[#FAF8F5] transition-colors">Van Cleef & Arpels</Link></li>
+              <li><Link href="/collections/bulgari" onClick={() => { if (onSelectCollection) onSelectCollection('bulgari'); setActiveTab('collections'); }} className="hover:text-[#FAF8F5] transition-colors">Bulgari</Link></li>
             </ul>
           </div>
 
@@ -123,12 +124,12 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onSelectCollection
               Client Protection
             </h3>
             <ul className="space-y-1.5 text-neutral-400 text-[11px]">
-              <li><button onClick={() => setActiveTab('authentication')} className="hover:text-[#FAF8F5] transition-colors">8-Point Verification Guarantee</button></li>
-              <li><button onClick={() => setActiveTab('shipping')} className="hover:text-[#FAF8F5] transition-colors">Insured Armoured Shipping</button></li>
-              <li><button onClick={() => setActiveTab('order-tracking')} className="hover:text-[#FAF8F5] transition-colors font-medium text-neutral-200">Track Order Status & Authentication</button></li>
-              <li><button onClick={() => setActiveTab('private-clients')} className="hover:text-[#FAF8F5] transition-colors">Private Client Services</button></li>
-              <li><button onClick={() => setActiveTab('terms')} className="hover:text-[#FAF8F5] transition-colors">Terms of Sale</button></li>
-              <li><button onClick={() => setActiveTab('privacy')} className="hover:text-[#FAF8F5] transition-colors">Privacy Policy (GDPR)</button></li>
+              <li><Link href="/authentication" onClick={() => setActiveTab('authentication')} className="hover:text-[#FAF8F5] transition-colors">8-Point Verification Guarantee</Link></li>
+              <li><Link href="/shipping" onClick={() => setActiveTab('shipping')} className="hover:text-[#FAF8F5] transition-colors">Insured Armoured Shipping</Link></li>
+              <li><Link href="/order-tracking" onClick={() => setActiveTab('order-tracking')} className="hover:text-[#FAF8F5] transition-colors font-medium text-neutral-200">Track Order Status & Authentication</Link></li>
+              <li><Link href="/private-clients" onClick={() => setActiveTab('private-clients')} className="hover:text-[#FAF8F5] transition-colors">Private Client Services</Link></li>
+              <li><Link href="/terms" onClick={() => setActiveTab('terms')} className="hover:text-[#FAF8F5] transition-colors">Terms of Sale</Link></li>
+              <li><Link href="/privacy" onClick={() => setActiveTab('privacy')} className="hover:text-[#FAF8F5] transition-colors">Privacy Policy (GDPR)</Link></li>
             </ul>
           </div>
 

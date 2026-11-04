@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShoppingBag, Heart, Search, Compass, MessageSquare } from 'lucide-react';
 import { ActiveTab } from '../types';
+import { Link } from './Link';
 
 interface MobileBottomNavProps {
   activeTab: ActiveTab;
@@ -32,8 +33,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       <div className="grid grid-cols-5 h-16 max-w-md mx-auto">
         
         {/* 1. Explore / Shop */}
-        <button
-          type="button"
+        <Link
+          href="/shop"
           onClick={() => setActiveTab('shop')}
           className={`flex flex-col items-center justify-center gap-1 transition-colors min-h-[44px] ${
             activeTab === 'shop' || activeTab === 'watches' || activeTab === 'jewellery'
@@ -44,7 +45,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         >
           <Compass className="w-5 h-5 stroke-[1.75]" />
           <span className="text-[10px] uppercase tracking-wider">Catalogue</span>
-        </button>
+        </Link>
 
         {/* 2. Search */}
         <button

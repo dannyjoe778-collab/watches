@@ -3,6 +3,8 @@ import { Product, CurrencyCode } from '../types';
 import { BRAND_COLLECTIONS } from '../data/products';
 import { ProductCard } from './ProductCard';
 import { Sparkles, ArrowRight, ArrowLeft } from 'lucide-react';
+import { navigateTo } from '../utils/router';
+import { Link } from './Link';
 
 interface CollectionsViewProps {
   products: Product[];
@@ -25,8 +27,24 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({
   onQuickAddToBag,
   onRequestConsultation,
   selectedCollectionId: initialCollectionId,
+  onClearCollectionFilter,
 }) => {
   const [activeCollectionId, setActiveCollectionId] = useState<string | null>(initialCollectionId || null);
+
+  React.useEffect(() => {
+    setActiveCollectionId(initialCollectionId || null);
+  }, [initialCollectionId]);
+
+  const handleSelectCollection = (id: string) => {
+    setActiveCollectionId(id);
+    navigateTo(`/collections/${id}`);
+  };
+
+  const handleClearCollection = () => {
+    setActiveCollectionId(null);
+    if (onClearCollectionFilter) onClearCollectionFilter();
+    navigateTo('/collections');
+  };
 
   const activeCollection = activeCollectionId 
     ? BRAND_COLLECTIONS.find(c => c.id === activeCollectionId) 
@@ -60,7 +78,7 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({
             {/* Header for Single Collection */}
             <div className="mb-10">
               <button
-                onClick={() => setActiveCollectionId(null)}
+                onClick={handleClearCollection}
                 className="flex items-center gap-2 text-xs uppercase tracking-wider text-neutral-600 hover:text-[#8C6D37] mb-6 font-medium"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -145,9 +163,10 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({
                 }).length;
 
                 return (
-                  <div
+                  <Link
                     key={col.id}
-                    onClick={() => setActiveCollectionId(col.id)}
+                    href={`/collections/${col.id}`}
+                    onClick={() => handleSelectCollection(col.id)}
                     className="group bg-white border border-[#EBE7DE] hover:border-[#8C6D37] overflow-hidden cursor-pointer transition-all duration-300 flex flex-col justify-between shadow-xs hover:shadow-lg"
                   >
                     <div className="relative aspect-[4/3] bg-[#16181A] overflow-hidden">
@@ -183,7 +202,7 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({
                         </span>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
