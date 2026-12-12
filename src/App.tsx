@@ -365,17 +365,36 @@ export default function App() {
       }
     };
 
-    const currentMeta = titles[activeTab] || titles['home'];
-    document.title = currentMeta.title;
+    let title = (titles[activeTab] || titles['home']).title;
+    let desc = (titles[activeTab] || titles['home']).desc;
+
+    if (activeTab === 'collections' && selectedCollectionId === 'rolex') {
+      title = 'Certified Pre-Owned Rolex Watches | Aurelia & Crown Europe';
+      desc = 'Browse authenticated pre-owned Rolex Datejust, Submariner, and Explorer watches. Verified box and papers, 12-month warranty, and insured delivery across Europe.';
+    }
+
+    document.title = title;
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
-      metaDesc.setAttribute('content', currentMeta.desc);
+      metaDesc.setAttribute('content', desc);
     }
+
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', title);
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute('content', desc);
+    const twTitle = document.querySelector('meta[name="twitter:title"]');
+    if (twTitle) twTitle.setAttribute('content', title);
+    const twDesc = document.querySelector('meta[name="twitter:description"]');
+    if (twDesc) twDesc.setAttribute('content', desc);
 
     let canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) {
-      canonical.setAttribute('href', `https://aureliaandcrown.com${window.location.pathname}`);
+      const pathname = activeTab === 'collections' && selectedCollectionId === 'rolex' 
+        ? '/collections/rolex' 
+        : window.location.pathname;
+      canonical.setAttribute('href', `https://aureliaandcrown.com${pathname}`);
     }
   }, [activeTab, selectedProduct, isNotFound]);
 

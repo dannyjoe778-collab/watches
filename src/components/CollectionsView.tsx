@@ -99,10 +99,12 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({
                     Curated Maison Focus
                   </span>
                   <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif text-[#FAF8F5] font-light">
-                    {activeCollection.name}
+                    {activeCollection.id === 'rolex' ? 'Certified Pre-Owned Rolex Watches' : activeCollection.name}
                   </h1>
                   <p className="text-sm sm:text-base text-neutral-300 font-light leading-relaxed">
-                    {activeCollection.description}
+                    {activeCollection.id === 'rolex' 
+                      ? 'Discover investment-grade Rolex references including the Datejust 41 (126300), Submariner (124060), and Explorer (124270). Every watch is verified for movement originality, case geometry, and full-set documentation.'
+                      : activeCollection.description}
                   </p>
                   <div className="pt-2 text-xs text-neutral-400">
                     Showing {collectionProducts.length} authenticated reference pieces
