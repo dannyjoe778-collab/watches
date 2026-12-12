@@ -292,20 +292,20 @@ export default function App() {
 
     const titles: Record<ActiveTab, { title: string; desc: string }> = {
       'home': {
-        title: 'AURELIA & CROWN | Exceptional Time. Timeless Luxury.',
-        desc: 'European luxury dealer specializing in authenticated pre-owned collectible watches and fine jewellery. Rare Rolex, Patek Philippe, Cartier, and Van Cleef & Arpels.'
+        title: 'Aurelia & Crown | Authenticated Luxury Watches & Jewellery',
+        desc: 'Discover certified pre-owned Rolex, Patek Philippe, and signed Cartier jewellery. Workshop-authenticated in London & Geneva with insured European delivery.'
       },
       'shop': {
         title: 'The Complete Luxury Collection | Aurelia & Crown',
         desc: 'Explore authenticated collectible timepieces and certified high jewellery curated by Aurelia & Crown.'
       },
       'watches': {
-        title: 'Haute Horlogerie Watches | Aurelia & Crown',
-        desc: 'Authenticated pre-owned luxury watches from Rolex, Patek Philippe, Audemars Piguet, Cartier, and Vacheron Constantin.'
+        title: 'Certified Pre-Owned Swiss Watches | Aurelia & Crown',
+        desc: 'Shop authenticated pre-owned watches from Rolex, Patek Philippe, and Audemars Piguet. Every timepiece includes full provenance checks and a 12-month warranty.'
       },
       'jewellery': {
-        title: 'Certified Fine Jewellery | Aurelia & Crown',
-        desc: 'Certified high jewellery, vintage diamond solitaires, Cartier Love bracelets, and Van Cleef & Arpels Alhambra creations.'
+        title: 'Signed Fine & Pre-Owned Jewellery | Aurelia & Crown Europe',
+        desc: 'Acquire authenticated pre-owned Cartier, Van Cleef & Arpels, and GIA or SSEF-certified gemstone jewellery. Verified hallmarks with insured European delivery.'
       },
       'collections': {
         title: 'Curated Heritage Collections | Aurelia & Crown',

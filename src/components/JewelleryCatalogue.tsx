@@ -131,10 +131,10 @@ export const JewelleryCatalogue: React.FC<JewelleryCatalogueProps> = ({
             <span>Authenticated Haute Joaillerie</span>
           </div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif text-[#16181A] font-light mb-4">
-            Fine Jewellery & Rare Gemstones
+            Authenticated Signed & High Fine Jewellery
           </h1>
           <p className="text-xs sm:text-sm text-neutral-600 font-light leading-relaxed">
-            Iconic creations from Cartier, Van Cleef & Arpels, Bulgari, and Tiffany & Co., alongside certified unenhanced Colombian emeralds and GIA natural fancy coloured diamonds.
+            From iconic signed creations in 18k rose, yellow, and white gold to unheated Colombian emeralds and GIA-certified solitaires, each jewel undergoes microscopic hallmark and gemmological verification.
           </p>
         </div>
 

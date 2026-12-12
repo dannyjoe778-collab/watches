@@ -137,10 +137,10 @@ export const WatchesCatalogue: React.FC<WatchesCatalogueProps> = ({
             <span>Authenticated European Inventory</span>
           </div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif text-[#16181A] font-light mb-4">
-            Curated Luxury Watches
+            Certified Pre-Owned Luxury Watches
           </h1>
           <p className="text-xs sm:text-sm text-neutral-600 font-light leading-relaxed">
-            Every timepiece in our collection has undergone rigorous 8-point physical inspection, timing analysis, and register verification by certified master horologists.
+            Explore our curated inventory of authenticated Swiss timepieces, inspected via Witschi chronometry and serial provenance registers. Available for discreet viewing across our European salons or fully insured EUR delivery.
           </p>
         </div>
 
