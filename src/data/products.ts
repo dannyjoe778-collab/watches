@@ -1,7 +1,20 @@
 import { Product, WatchCategory } from '../types';
 import { JEWELLERY_PRODUCTS } from './jewelleryProducts';
 
-export const INITIAL_PRODUCTS: Product[] = [
+function sanitizeProduct(p: Product): Product {
+  let cleanId = p.id;
+  const brandLower = p.brand.toLowerCase().replace(/[^a-z0-9]/g, '');
+  cleanId = cleanId.replace(new RegExp(`(ac-${brandLower})-${brandLower}-`, 'i'), '$1-');
+  cleanId = cleanId.replace(new RegExp(`(${brandLower})-${brandLower}-`, 'i'), '$1-');
+  cleanId = cleanId.replace(new RegExp(`^ac-${brandLower}-${brandLower}-`, 'i'), `ac-${brandLower}-`);
+  return {
+    ...p,
+    id: cleanId,
+    slug: p.slug || cleanId
+  };
+}
+
+const RAW_WATCHES: Product[] = [
   {
     id: "ac-rolex-rolex-datejust-31mm-factory-rose-d",
     type: "watch",
@@ -3174,6 +3187,11 @@ export const INITIAL_PRODUCTS: Product[] = [
   // Aurelia & Crown Certified Fine Jewellery
   ...JEWELLERY_PRODUCTS
 ];
+
+export const INITIAL_PRODUCTS: Product[] = [
+  ...RAW_WATCHES,
+  ...JEWELLERY_PRODUCTS
+].map(sanitizeProduct);
 
 export const BRAND_COLLECTIONS = [
   {

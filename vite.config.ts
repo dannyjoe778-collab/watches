@@ -13,6 +13,20 @@ function apiFormsPlugin(): Plugin {
       server.middlewares.use(async (req, res, next) => {
         const url = req.url || '';
 
+        if (url === '/sitemap.xml' || url.startsWith('/sitemap.xml')) {
+          try {
+            const { INITIAL_PRODUCTS } = await import('./src/data/products.ts');
+            const { generateUnifiedSitemap, SITE_DOMAIN } = await import('./src/utils/sitemapGenerator.ts');
+            const result = generateUnifiedSitemap(INITIAL_PRODUCTS, SITE_DOMAIN);
+            res.setHeader('Content-Type', 'application/xml');
+            res.statusCode = 200;
+            res.end(result.content);
+            return;
+          } catch (err) {
+            console.error('[API dev server] sitemap.xml error:', err);
+          }
+        }
+
         if (url.startsWith('/api/generate-sitemap') || url.startsWith('/api/sitemap/generate')) {
           try {
             const fs = await import('fs');
