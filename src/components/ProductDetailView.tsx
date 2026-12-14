@@ -95,7 +95,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
     const ogImage = document.querySelector('meta[property="og:image"]');
     if (ogImage && images[0]) ogImage.setAttribute('content', images[0]);
 
-    // Product Schema.org JSON-LD
+    // Product & BreadcrumbList Schema.org JSON-LD (@graph)
     const scriptId = 'product-ld-json';
     let scriptEl = document.getElementById(scriptId) as HTMLScriptElement | null;
     if (!scriptEl) {
@@ -105,43 +105,136 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
       document.head.appendChild(scriptEl);
     }
 
-    const productSchema = {
-      "@context": "https://schema.org/",
-      "@type": "Product",
-      "name": `${product.brand} ${product.name}`,
-      "image": images,
-      "description": product.description,
-      "sku": product.id,
-      "mpn": product.watchSpecs?.reference || product.id,
-      "brand": {
-        "@type": "Brand",
-        "name": product.brand
-      },
-      "itemCondition": "https://schema.org/UsedCondition",
-      "offers": {
-        "@type": "Offer",
-        "url": typeof window !== 'undefined' ? window.location.href : `https://aureliaandcrown.com/product/${product.id}`,
-        "priceCurrency": "EUR",
-        "price": product.priceEUR,
-        "priceValidUntil": "2027-12-31",
-        "itemCondition": "https://schema.org/UsedCondition",
-        "availability": product.status === 'Sold' ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
-        "seller": {
-          "@type": "JewelryStore",
-          "name": "Aurelia & Crown",
-          "email": "sales@aureliaandcrown.com",
-          "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "Marktstraat 53",
-            "addressLocality": "Uden",
-            "postalCode": "5401 GG",
-            "addressCountry": "NL"
-          }
-        }
+    const productUrl = typeof window !== 'undefined' ? window.location.href : `https://aureliaandcrown.com/products/${product.slug || product.id}`;
+    const domain = 'https://aureliaandcrown.com';
+
+    const additionalProperties: Array<{ '@type': string; name: string; value: string }> = [];
+    if (product.watchSpecs) {
+      if (product.watchSpecs.reference) {
+        additionalProperties.push({ '@type': 'PropertyValue', name: 'Reference Number', value: product.watchSpecs.reference });
       }
+      if (product.watchSpecs.caseSize) {
+        additionalProperties.push({ '@type': 'PropertyValue', name: 'Case Diameter', value: product.watchSpecs.caseSize });
+      }
+      if (product.watchSpecs.movement) {
+        additionalProperties.push({ '@type': 'PropertyValue', name: 'Movement', value: product.watchSpecs.movement });
+      }
+      const scopeVal = (product.watchSpecs.box ? 'Original Box' : '') + (product.watchSpecs.box && product.watchSpecs.papers ? ' and ' : '') + (product.watchSpecs.papers ? 'Papers (Full Set)' : product.watchSpecs.box ? '(Box Only)' : 'Certified Piece');
+      additionalProperties.push({ '@type': 'PropertyValue', name: 'Scope of Delivery', value: scopeVal });
+    } else if (product.jewellerySpecs) {
+      if (product.jewellerySpecs.material) {
+        additionalProperties.push({ '@type': 'PropertyValue', name: 'Precious Material', value: product.jewellerySpecs.material });
+      }
+      if (product.jewellerySpecs.dimensions) {
+        additionalProperties.push({ '@type': 'PropertyValue', name: 'Dimensions', value: product.jewellerySpecs.dimensions });
+      }
+    }
+    additionalProperties.push({ '@type': 'PropertyValue', name: 'Authentication', value: '8-Point Workshop Verified (London & Geneva)' });
+
+    const graphSchema = {
+      "@context": "https://schema.org/",
+      "@graph": [
+        {
+          "@type": "Product",
+          "@id": `${productUrl}#product`,
+          "name": `${product.brand} ${product.name}`,
+          "image": images,
+          "description": product.description,
+          "sku": product.id,
+          "mpn": product.watchSpecs?.reference || product.id,
+          "category": `${product.type === 'watch' ? 'Luxury Watches > Pre-Owned Swiss Watches' : 'Fine Jewellery > Signed Luxury Jewellery'}`,
+          "brand": {
+            "@type": "Brand",
+            "name": product.brand
+          },
+          "itemCondition": "https://schema.org/UsedCondition",
+          "additionalProperty": additionalProperties,
+          "offers": {
+            "@type": "Offer",
+            "url": productUrl,
+            "priceCurrency": "EUR",
+            "price": Number(product.priceEUR).toFixed(2),
+            "priceValidUntil": "2027-12-31",
+            "itemCondition": "https://schema.org/UsedCondition",
+            "availability": (product.status === 'Sold' || product.status === 'Reserved') ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+            "seller": {
+              "@type": "Organization",
+              "name": "Aurelia & Crown",
+              "url": domain
+            },
+            "hasMerchantReturnPolicy": {
+              "@type": "MerchantReturnPolicy",
+              "applicableCountry": ["NL", "FR", "DE", "CH", "GB"],
+              "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+              "merchantReturnDays": 14,
+              "returnMethod": "https://schema.org/ReturnByMail",
+              "returnFees": "https://schema.org/FreeReturn"
+            },
+            "shippingDetails": {
+              "@type": "OfferShippingDetails",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "0.00",
+                "currency": "EUR"
+              },
+              "shippingDestination": [
+                { "@type": "DefinedRegion", "addressCountry": "NL" },
+                { "@type": "DefinedRegion", "addressCountry": "FR" },
+                { "@type": "DefinedRegion", "addressCountry": "DE" },
+                { "@type": "DefinedRegion", "addressCountry": "CH" },
+                { "@type": "DefinedRegion", "addressCountry": "GB" }
+              ],
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 3,
+                  "unitCode": "DAY"
+                }
+              }
+            }
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": `${domain}/`
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": product.type === 'watch' ? "Watches" : "Jewellery",
+              "item": `${domain}/${product.type === 'watch' ? 'watches' : 'jewellery'}`
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": product.brand,
+              "item": `${domain}/collections/${product.brand.toLowerCase().replace(/[^a-z0-9]/g, '-')}`
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": `${product.brand} ${product.name}`,
+              "item": productUrl
+            }
+          ]
+        }
+      ]
     };
 
-    scriptEl.textContent = JSON.stringify(productSchema);
+    scriptEl.textContent = JSON.stringify(graphSchema);
 
     return () => {
       document.title = originalTitle;
