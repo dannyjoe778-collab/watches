@@ -23,6 +23,7 @@ import { NewArrivalsCarousel } from './components/NewArrivalsCarousel';
 import { CollectorsJournalSection } from './components/CollectorsJournalSection';
 import { PrivateListNewsletter } from './components/PrivateListNewsletter';
 import { FAQSection } from './components/FAQSection';
+import { VerifiedReviewsSection } from './components/VerifiedReviewsSection';
 import { NewArrivalsSection } from './components/NewArrivalsSection';
 import { WatchesCatalogue } from './components/WatchesCatalogue';
 import { JewelleryCatalogue } from './components/JewelleryCatalogue';
@@ -36,6 +37,9 @@ import { ContactPage } from './components/ContactPage';
 import { TermsAndConditionsPage } from './components/TermsAndConditionsPage';
 import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
 import { ProductDetailView } from './components/ProductDetailView';
+import { GuidesIndexPage } from './components/GuidesIndexPage';
+import { GuideDetailView } from './components/GuideDetailView';
+import { EDITORIAL_GUIDES } from './data/editorialGuides';
 import { CartPage } from './components/CartPage';
 import { CartDrawer } from './components/CartDrawer';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -96,6 +100,7 @@ export default function App() {
   const [brandFilter, setBrandFilter] = useState<string>(initialRoute.brandFilter);
   const [jewelleryCategoryFilter, setJewelleryCategoryFilter] = useState<string>(initialRoute.jewelleryCategoryFilter);
   const [activeOrderId, setActiveOrderId] = useState<string | null>(initialRoute.orderId);
+  const [selectedGuideSlug, setSelectedGuideSlug] = useState<string | null>(initialRoute.selectedGuideSlug);
   const [isNotFound, setIsNotFound] = useState<boolean>(initialRoute.isNotFound);
 
   const [currency, setCurrency] = useState<CurrencyCode>('EUR');
@@ -274,6 +279,7 @@ export default function App() {
       setBrandFilter(route.brandFilter);
       setJewelleryCategoryFilter(route.jewelleryCategoryFilter);
       setActiveOrderId(route.orderId);
+      setSelectedGuideSlug(route.selectedGuideSlug);
       setIsNotFound(route.isNotFound);
     };
 
@@ -362,6 +368,14 @@ export default function App() {
       'product-detail': {
         title: 'Certified Luxury Creation | Aurelia & Crown',
         desc: 'Authenticated luxury timepiece or fine jewellery creation.'
+      },
+      'guides': {
+        title: 'Horology Guides & Provenance Journal | Aurelia & Crown Europe',
+        desc: 'Explore expert horological guides, watch authentication protocols, Cartier Love bracelet sizing, and fine gemstone reports by Aurelia & Crown London & Geneva.'
+      },
+      'guide-detail': {
+        title: 'Horology Guide & Provenance | Aurelia & Crown',
+        desc: 'Expert guide on luxury watch and jewellery authentication, provenance, and curation.'
       }
     };
 
@@ -670,7 +684,10 @@ export default function App() {
             {/* 9. The Collector's Journal Editorial Section */}
             <CollectorsJournalSection />
 
-            {/* 10. Frequently Asked Questions */}
+            {/* 10. Verified Collector Reviews */}
+            <VerifiedReviewsSection />
+
+            {/* 11. Frequently Asked Questions */}
             <FAQSection />
 
             {/* 11. The Private List Newsletter Section */}
@@ -789,6 +806,21 @@ export default function App() {
             onSelectProduct={handleSelectProduct}
             initialOrderId={activeOrderId || undefined}
           />
+        ) : activeTab === 'guides' ? (
+          /* Horology Guides & Provenance Journal Index */
+          <GuidesIndexPage />
+        ) : activeTab === 'guide-detail' ? (
+          /* Individual Horology Guide Detail View */
+          (() => {
+            const guide = EDITORIAL_GUIDES.find(g => g.slug === selectedGuideSlug) || EDITORIAL_GUIDES[0];
+            return (
+              <GuideDetailView
+                guide={guide}
+                products={products}
+                onSelectProduct={handleSelectProduct}
+              />
+            );
+          })()
         ) : null}
       </main>
 

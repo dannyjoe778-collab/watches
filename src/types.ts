@@ -168,4 +168,6 @@ export type ActiveTab =
   | 'cart'
   | 'checkout'
   | 'order-tracking'
+  | 'guides'
+  | 'guide-detail'
   | 'admin';

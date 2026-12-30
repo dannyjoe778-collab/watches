@@ -47,6 +47,12 @@ export function generateUnifiedSitemap(
     { loc: `${domain}/collections/cartier`, changefreq: 'weekly', priority: '0.9' },
     { loc: `${domain}/collections/patek-philippe`, changefreq: 'weekly', priority: '0.9' },
     { loc: `${domain}/collections/audemars-piguet`, changefreq: 'weekly', priority: '0.9' },
+    { loc: `${domain}/guides`, changefreq: 'weekly', priority: '0.8' },
+    { loc: `${domain}/guides/verify-rolex-box-papers-full-set-provenance`, changefreq: 'monthly', priority: '0.8' },
+    { loc: `${domain}/guides/cartier-love-bracelet-sizing-authentication-guide`, changefreq: 'monthly', priority: '0.8' },
+    { loc: `${domain}/guides/best-collectible-rolex-watches-under-15000-eur`, changefreq: 'monthly', priority: '0.8' },
+    { loc: `${domain}/guides/unheated-vs-heated-gemstones-ssef-gubelin-gia-guide`, changefreq: 'monthly', priority: '0.8' },
+    { loc: `${domain}/guides/pre-owned-patek-philippe-audemars-piguet-authentication-guide`, changefreq: 'monthly', priority: '0.8' },
   ];
 
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;

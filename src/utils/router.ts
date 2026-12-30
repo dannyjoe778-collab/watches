@@ -7,6 +7,7 @@ export interface RouteState {
   brandFilter: string;
   jewelleryCategoryFilter: string;
   orderId: string | null;
+  selectedGuideSlug: string | null;
   isNotFound: boolean;
 }
 
@@ -76,6 +77,7 @@ export function parseRoute(
     brandFilter: 'all',
     jewelleryCategoryFilter: 'all',
     orderId: null,
+    selectedGuideSlug: null,
     isNotFound: false,
   };
 
@@ -161,6 +163,15 @@ export function parseRoute(
       ...defaultState,
       activeTab: 'jewellery',
       jewelleryCategoryFilter: catFilter,
+    };
+  }
+
+  // 6.5. Guides: /guides or /guides/[slug]
+  if (primary === 'guides' || primary === 'journal') {
+    return {
+      ...defaultState,
+      activeTab: secondary ? 'guide-detail' : 'guides',
+      selectedGuideSlug: secondary ? decodeURIComponent(secondary).toLowerCase() : null,
     };
   }
 

@@ -95,6 +95,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onSelectCollection
             <ul className="space-y-1.5 text-neutral-400 text-[11px]">
               <li><Link href="/" onClick={() => setActiveTab('home')} className="hover:text-[#FAF8F5] transition-colors">Home</Link></li>
               <li><Link href="/shop" onClick={() => setActiveTab('shop')} className="hover:text-[#FAF8F5] transition-colors text-neutral-300 font-medium">Shop All Inventory</Link></li>
+              <li><Link href="/guides" onClick={() => setActiveTab('guides')} className="hover:text-[#FAF8F5] transition-colors text-[#C5A880] font-medium">Horology Journal & Guides</Link></li>
               <li><Link href="/watches" onClick={() => setActiveTab('watches')} className="hover:text-[#FAF8F5] transition-colors">Watches Catalogue</Link></li>
               <li><Link href="/jewellery" onClick={() => setActiveTab('jewellery')} className="hover:text-[#FAF8F5] transition-colors">Fine Jewellery</Link></li>
               <li><Link href="/new-arrivals" onClick={() => setActiveTab('new-arrivals')} className="hover:text-[#FAF8F5] transition-colors">New Arrivals</Link></li>
